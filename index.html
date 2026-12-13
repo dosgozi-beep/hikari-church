@@ -120,6 +120,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #rite .skip{display:block;margin:10px auto 0;border:0;background:none;color:#a99d89;font-size:13px;min-height:36px}
 #me{position:fixed;z-index:10;left:12px;top:calc(env(safe-area-inset-top) + 48px);display:none;align-items:center;gap:8px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;max-width:70vw}
 #me.show{display:flex}
+#viewBtn{position:fixed;z-index:10;left:12px;top:calc(env(safe-area-inset-top) + 92px);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;min-height:36px}
+body.aweMode #viewBtn{opacity:0;pointer-events:none}
 #me .e{font-size:22px;line-height:1}
 #me small{color:#cbbfa9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #meet{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);display:none;gap:10px;align-items:center;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 14px;font-size:13.5px;max-width:min(92vw,520px)}
@@ -137,7 +139,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  <button class="go" id="riteGo" disabled>この動物で広間へ</button>
  <button class="skip" id="riteSkip">いまは選ばずに見てまわる</button>
 </div></div>
-<button id="me" aria-label="今日の動物を選び直す"><span class="e" id="meE"></span><span><b id="meN"></b> <small id="meS"></small></span></button>
+<button id="viewBtn" style="display:none">🐾 動物の姿で歩く</button><button id="me" aria-label="今日の動物を選び直す"><span class="e" id="meE"></span><span><b id="meN"></b> <small id="meS"></small></span></button>
 <div id="meet"><span id="meetT"></span><button id="meetGo">その場へ行く</button><button class="x" id="meetX" aria-label="閉じる">✕</button></div>
 
 <style>
@@ -1262,7 +1264,7 @@ $('#newMark').onclick=()=>{newbie=!newbie;$('#newMark').classList.toggle('on',ne
 function openRite(){riteShown=true;apick=ME?.k||null;newbie=!!ME?.newbie;for(const x of $('#aniGrid').children)x.classList.toggle('on',x.dataset.k===apick);$('#newMark').classList.toggle('on',newbie);$('#riteGo').disabled=!apick;walkTo=null;$('#rite').classList.add('open')}
 function showMe(){const a=ANIMALS.find(a=>a.k===ME?.k);if(!a){$('#me').classList.remove('show');return}$('#meE').textContent=a.e+(ME.newbie?'🌱':'');$('#meN').textContent=a.n;$('#meS').textContent=a.b;$('#me').classList.add('show')}
 function showMeet(){const a=ANIMALS.find(a=>a.k===ME?.k);if(!a)return;$('#meetT').textContent=`${a.e} ${a.n}のあなたは「${a.t}」で${a.meet}と出会えます。`+(ME.newbie?'どの場でも、小さな子の声から先に聴きます。':'');$('#meet').classList.add('show');clearTimeout(showMeet.t);showMeet.t=setTimeout(()=>$('#meet').classList.remove('show'),16000)}
-$('#riteGo').onclick=()=>{if(!apick)return;ME={k:apick,newbie};try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}$('#rite').classList.remove('open');showMe();showMeet();try{audioInit();const t=AC.currentTime+.05,o=chain(null);[[988,0],[1319,.22]].forEach(([f,d])=>{for(const[r,a]of[[1,1],[2.76,.4],[5.4,.15]]){const q=AC.createOscillator(),g=AC.createGain();q.frequency.value=f*r;env(g,t+d,.004,.03*a,2/r);q.connect(g);g.connect(o);q.start(t+d);q.stop(t+d+2.6)}})}catch(e){}};
+$('#riteGo').onclick=()=>{if(!apick)return;ME={k:apick,newbie};try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}$('#rite').classList.remove('open');showMe();showMeet();if(AV.k!==ME.k)loadAvatar(ME.k);try{audioInit();const t=AC.currentTime+.05,o=chain(null);[[988,0],[1319,.22]].forEach(([f,d])=>{for(const[r,a]of[[1,1],[2.76,.4],[5.4,.15]]){const q=AC.createOscillator(),g=AC.createGain();q.frequency.value=f*r;env(g,t+d,.004,.03*a,2/r);q.connect(g);g.connect(o);q.start(t+d);q.stop(t+d+2.6)}})}catch(e){}};
 $('#riteSkip').onclick=()=>{$('#rite').classList.remove('open')};
 $('#me').onclick=openRite;
 $('#meetGo').onclick=()=>{const a=ANIMALS.find(a=>a.k===ME?.k);if(a)goSpot(zoneIdx[a.z]);$('#meet').classList.remove('show')};
@@ -1271,6 +1273,38 @@ showMe();
 function riteCheck(){if(riteShown||fly)return;if(isInside()&&P.z<13.6&&Math.abs(P.x)<6.6){if(ME){riteShown=true;showMeet()}else openRite()}}
 
 
+/* ---------- 分身の動物になって歩く ---------- */
+const AV_FILES={wolf:'./av_wolf.js'};
+const AV={k:null,obj:null,mixer:null,act:null,third:false,head:0,w:0,lx:0,lz:0,spd:0,blob:null,loading:null};
+{const c=cnv(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ AV.blob=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));AV.blob.rotation.x=-Math.PI/2;AV.blob.renderOrder=3;AV.blob.visible=false;scene.add(AV.blob)}
+function avFacing(o){// 体の長い軸と頭の向きから、正面を+zにそろえる角度を求める
+ const xs=[],ys=[],zs=[],v=V3();o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i);xs.push(v.x);ys.push(v.y);zs.push(v.z)}});
+ const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,mz=zs.reduce((a,b)=>a+b)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=xs[i]-mx,dz=zs[i]-mz;a+=dx*dx;b+=dz*dz;c+=dx*dz}
+ const ang=.5*Math.atan2(2*c,a-b);let ax=Math.cos(ang),az=Math.sin(ang);const idx=[...ys.keys()].sort((p,q)=>ys[q]-ys[p]).slice(0,Math.max(1,n*.08|0));let hp=0;for(const i of idx)hp+=(xs[i]-mx)*ax+(zs[i]-mz)*az;if(hp<0){ax=-ax;az=-az}
+ return Math.atan2(-ax,az)}
+function loadAvatar(k){const f=AV_FILES[k];if(AV.obj){scene.remove(AV.obj);AV.obj=null;AV.mixer=null}AV.k=k;setThird(false);if(!f){$('#viewBtn').style.display='none';return}
+ AV.loading=k;import(f).then(m=>new Promise((res,rej)=>{const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));gltfL.parse(bin.buffer,'',res,rej)})).then(g=>{if(AV.loading!==k)return;
+  const inner=g.scene,wrap=new THREE.Group(),b=new THREE.Box3().setFromObject(inner),sz=b.getSize(V3());inner.scale.setScalar(.95/(sz.y||1));const b2=new THREE.Box3().setFromObject(inner),cc=b2.getCenter(V3());inner.position.sub(V3(cc.x,b2.min.y,cc.z));
+  const yaw0=avFacing(inner);const turn=new THREE.Group();turn.rotation.y=yaw0;turn.add(inner);wrap.add(turn);
+  inner.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=true;n.frustumCulled=false;if(n.material)n.material.envMapIntensity=.5}});
+  scene.add(wrap);AV.obj=wrap;AV.head=P.yaw+Math.PI;
+  if(g.animations.length){AV.mixer=new THREE.AnimationMixer(inner);AV.act=AV.mixer.clipAction(g.animations[0]);AV.act.play();AV.act.setEffectiveWeight(0)}
+  $('#viewBtn').style.display='';setThird(true);toast(`${ANIMALS.find(a=>a.k===k)?.n||''}になりました。左上のボタンで見え方を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
+function setThird(on){AV.third=!!on&&!!AV.obj;$('#viewBtn').textContent=AV.third?'👁 自分の目で見る':'🐾 動物の姿で歩く';if(AV.obj)AV.obj.visible=AV.third;AV.blob.visible=AV.third}
+const groundY=(x,z)=>(isInside()&&z<-11.75&&Math.abs(x)<6.6)?.5:0;
+function avatarStep(dt){if(!AV.obj){return false}
+ const mx=P.x-AV.lx,mz=P.z-AV.lz;AV.lx=P.x;AV.lz=P.z;const d=Math.hypot(mx,mz),v=dt>0?d/dt:0;AV.spd+=(v-AV.spd)*Math.min(1,dt*8);
+ if(d>.002&&d<1)AV.head=Math.atan2(mx,mz);
+ const o=AV.obj,gy=groundY(P.x,P.z);o.position.set(P.x,gy,P.z);let dh=AV.head-o.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.rotation.y+=dh*Math.min(1,dt*9);
+ AV.blob.position.set(P.x,gy+.012,P.z);
+ if(AV.mixer){const tw=Math.min(1,AV.spd/.6);AV.w+=(tw-AV.w)*Math.min(1,dt*6);AV.act.setEffectiveWeight(AV.w);AV.act.timeScale=Math.max(.4,Math.min(1.8,AV.spd/1.4));AV.mixer.update(dt)}
+ if(!AV.third||awe)return false;
+ // 動物を少し後ろの上から見るカメラ（壁を抜けないよう距離を縮める）
+ const pit=Math.max(-.6,Math.min(.35,P.pitch)),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let dist=2.7;
+ for(let k=0;k<10;k++){const cx=P.x+sy*dist,cz=P.z+cy*dist;if(valid(cx,cz)||(!isInside()&&Math.abs(cx)>8.5))break;dist*=.8}
+ const cyy=gy+1.25-pit*1.6;camera.position.set(P.x+sy*dist*Math.cos(pit),Math.max(gy+.45,cyy),P.z+cy*dist*Math.cos(pit));camera.rotation.set(pit-.22,P.yaw,0);return true}
+$('#viewBtn').onclick=()=>setThird(!AV.third);if(ME)loadAvatar(ME.k);
 /* ---------- コラボ掲示板 ---------- */
 $('#boardList').innerHTML=BOARD_POSTS.map((p,i)=>`<div class="bp" style="background:${p[4]}"><small>${p[0]} ${p[1]}</small><b>${p[2]}</b><p>${p[3]}</p><button data-i="${i}">一緒にやりたい</button></div>`).join('');
 $('#boardList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.textContent='気持ちを受け取りました';b.disabled=true;toast('ありがとうございます。本当の受付が始まったら、ここから返事が届くようにします。',4200)});
@@ -1328,7 +1362,7 @@ function step(){const dt=window.__dt||Math.min(.05,clock.getDelta()),time=clock.
   const sp=(isInside()?1.9:3.6)*(keys.ShiftLeft?1.8:1);
   if(f||s){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);move((-sy*f+cy*s)*sp*dt,(-cy*f-sy*s)*sp*dt);}
   else if(walkTo){const dx=walkTo.x-P.x,dz=walkTo.z-P.z,l=Math.hypot(dx,dz);if(l<.25)walkTo=null;else{const v=Math.min(l,sp*dt);if(!move(dx/l*v,dz/l*v))walkTo=null}}}
- camera.position.set(P.x,P.y+Math.sin(time*1.1)*.006,P.z);camera.rotation.set(P.pitch,P.yaw,0);
+ if(!avatarStep(dt)){camera.position.set(P.x,P.y+Math.sin(time*1.1)*.006,P.z);camera.rotation.set(P.pitch,P.yaw,0)}
  // doors
  const near=Math.hypot(P.x,P.z-20)<9||isInside();const pd=doorOpen;doorOpen+=((near?1:0)-doorOpen)*Math.min(1,dt*1.6);if(pd<.04&&doorOpen>=.04)doorCreak();
  {const d=Math.hypot(P.x-lastPX,P.z-lastPZ);lastPX=P.x;lastPZ=P.z;if(!fly&&d<1){stepAcc+=d;if(stepAcc>.68){stepAcc=0;footstep(isInside()?'wood':(Math.abs(P.x)<1.9&&P.z>19&&P.z<48)||(Math.abs(P.x)<6&&P.z>19.8&&P.z<25.8)?'stone':'grass')}}}for(const d of doors)d.pv.rotation.y=-d.sd*doorOpen*1.75;
