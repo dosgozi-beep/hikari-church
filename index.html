@@ -62,6 +62,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #spots::-webkit-scrollbar{display:none}
 #spots button{flex:none;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:8px 15px;min-height:42px;font-size:14px;white-space:nowrap}
 #joy{left:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);width:120px;height:120px;border-radius:50%;border:1px solid var(--line);background:rgba(20,15,26,.35);touch-action:none}
+#joy.float{width:150px;height:150px;left:0;background:rgba(20,15,26,.25);border-color:rgba(255,230,180,.5)}
+#joy::after{content:'歩く';position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:11px;color:#d9cdb8;pointer-events:none}
+#howto{position:fixed;inset:0;z-index:13;pointer-events:none;display:flex;opacity:0;transition:opacity .6s}#howto.show{opacity:1}
+#howto>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff3dc;font:600 15px/1.5 "Shippori Mincho",serif;text-align:center;text-shadow:0 2px 10px #000}
+#howto>div:first-child{background:linear-gradient(90deg,rgba(255,200,120,.18),transparent);border-right:1px dashed rgba(255,230,180,.5)}#howto>div:last-child{background:linear-gradient(270deg,rgba(140,190,255,.14),transparent)}
+#howto .ic{font-size:38px}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(226,189,114,.55);border:1px solid #f3d9a0;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);z-index:12;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:14px;max-width:min(92vw,520px);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
 #toast.show{opacity:1}
@@ -75,7 +81,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  <button class="act" id="bMat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg>素材</button>
  <button class="act" id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 010 6"/></svg><span>音 ON</span></button>
 </div>
-<div class="hud" id="joy"><div id="knob"></div></div>
+<div class="hud" id="joy"><div id="knob"></div></div><div id="howto"><div><span class="ic">👆</span>左半分を<br>なぞって歩く</div><div><span class="ic">👆</span>右半分を<br>なぞって見まわす<br><small>床をタップでそこへ歩く</small></div></div>
 <div class="hud" id="spots"></div>
 <div id="toast"></div>
 
@@ -115,6 +121,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #rite .ani.on{border-color:var(--gold);background:rgba(226,189,114,.2)}
 #rite .new{display:flex;align-items:center;gap:10px;justify-content:center;border:1px dashed rgba(226,189,114,.4);border-radius:12px;padding:10px;margin-bottom:14px;background:none;width:100%;min-height:48px;font-size:14px;color:#e8dcc6}
 #rite .new.on{background:rgba(150,200,140,.16);border-style:solid;border-color:#a8d49a}
+#rite .vsel{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:stretch;margin-bottom:10px}#rite .vsel>span{align-self:center;font-size:13px;color:#cbbfa9;padding-right:4px}
+#rite .vsel button{border:1px solid rgba(226,189,114,.25);background:rgba(255,255,255,.04);border-radius:12px;padding:8px;min-height:52px;font-size:14px;color:#ffeccb;display:flex;flex-direction:column;align-items:center;gap:2px}#rite .vsel button small{font-size:11px;color:#cbbfa9}#rite .vsel button.on{border-color:var(--gold);background:rgba(226,189,114,.2)}
 #rite .go{display:block;margin:0 auto;border:1px solid var(--gold);border-radius:999px;background:linear-gradient(#c9a050,#9a7330);color:#1b1208;font-weight:700;padding:12px 30px;min-height:48px;letter-spacing:.06em}
 #rite .go:disabled{opacity:.4}
 #rite .skip{display:block;margin:10px auto 0;border:0;background:none;color:#a99d89;font-size:13px;min-height:36px}
@@ -135,6 +143,7 @@ body.aweMode #viewBtn{opacity:0;pointer-events:none}
  <h2>名札をはずして、今日の動物に</h2>
  <p>ここでは名前も肩書きもいりません。今日あなたがこの場所に持ってきたものを、動物で表してください。来るたびに選び直せます。</p>
  <div class="grid" id="aniGrid"></div>
+ <div class="vsel" id="viewSel"><span>見え方</span><button data-v="third">🐾 客観視点<small>自分の動物を後ろから見る</small></button><button data-v="first">👁 本人視点<small>動物の目で見る</small></button></div>
  <button class="new" id="newMark">🌱 はじめて来ました（「小さな子」の印をつける）</button>
  <button class="go" id="riteGo" disabled>この動物で広間へ</button>
  <button class="skip" id="riteSkip">いまは選ばずに見てまわる</button>
@@ -213,20 +222,51 @@ body.aweMode .hud,body.aweMode #cbar,body.aweMode #me{opacity:0;pointer-events:n
 </div></div>
 <div id="awe"><span class="clock" id="aweClock"></span><div class="t" id="aweT"></div><button id="aweStop">やめる</button></div>
 <div class="modal cm" id="mBoard"><div class="card">
- <h2>コラボ掲示板</h2>
- <p class="lead">ここは、やりたいこと・手伝えることを貼り出す場所です。いまは見本の募集を貼っています。</p>
+ <h2>📌 コラボ掲示板</h2>
+ <p class="lead">やりたいこと × 手伝えること ＝ いっしょに。<br>いまは見本の募集を貼っています。</p>
+ <div class="bell"><div><b>🔔 今月みんなでしかできないこと</b><br>クリスマスの鐘を、みんなで鳴らす</div><div class="bbar"><i id="bellBar"></i></div><div class="bellRow"><span id="bellN"></span><button id="bellBtn"></button></div></div>
+ <div id="bTabs"></div>
  <div id="boardList"></div>
- <p class="note">本当の募集の受付と「一緒にやりたい」への返事は、運営の人がそろってから始めます。</p>
+ <p class="note">本当の募集の受付と、参加した人どうしをつなぐ仕組みは、見守りの運営がそろってから始めます。</p>
  <div class="row"><button class="p" id="boardIn">教会の中へ入る</button><button data-close>閉じる</button></div>
 </div></div>
+<div id="boardCall"><div class="bci">📌</div><div class="bct"><b>コラボ掲示板</b><span id="boardCallN"></span></div><button id="boardCallGo">見てみる</button><button class="x" id="boardCallX" aria-label="閉じる">✕</button></div>
 <style>
-#boardList{display:grid;gap:8px}
-#boardList .bp{border-radius:12px;padding:10px 12px;border:1px solid rgba(90,60,20,.2);text-align:left}
-#boardList .bp b{display:block;font:700 16px/1.4 "Shippori Mincho",serif;margin:2px 0}
+#mBoard .card{max-width:520px}
+#bTabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+#bTabs button{flex:none;border:1px solid #b89255;border-radius:999px;background:#fff7e6;color:#4a3216;padding:7px 12px;min-height:40px;font-size:13px}
+#bTabs button.on{background:#8c6428;color:#fff7e6;border-color:#8c6428}
+#boardList{display:grid;gap:10px}
+#boardList .hint{font-size:12.5px;color:#7a5a2c;margin:0}
+#boardList .bp{position:relative;border-radius:14px;padding:12px;border:1px solid rgba(90,60,20,.2);text-align:left}
+#boardList .bp b{display:block;font:700 17px/1.4 "Shippori Mincho",serif;margin:2px 0}
 #boardList .bp small{color:#5b3d22;font-size:12.5px}
-#boardList .bp p{margin:2px 0 8px;font-size:13.5px;color:#3a2a18}
-#boardList .bp button{border:1px solid #b89255;border-radius:999px;background:#fff7e6;color:#4a3216;padding:6px 14px;min-height:38px;font-size:13px}
+#boardList .bp p{margin:2px 0 6px;font-size:13.5px;color:#3a2a18}
+#boardList .meta{font-size:13px;color:#3a2a18;display:grid;gap:2px;margin:6px 0}
+#boardList .need{font-size:12.5px;color:#5b3d22;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#boardList .chip{background:rgba(255,255,255,.65);border-radius:999px;padding:2px 8px;font-size:12.5px}
+#boardList .chip.me{background:#8c6428;color:#fff7e6;font-weight:700}
+#boardList .rec{position:absolute;top:-8px;right:10px;background:#c0392b;color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+#boardList .rec.mine{background:#3f8f4e}
+#boardList .prog{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:#8a2a16;font-weight:700}
+#boardList .dots{display:flex;gap:3px}#boardList .dots i{width:10px;height:10px;border-radius:50%;background:rgba(80,50,20,.22)}#boardList .dots i.on{background:#c0392b}
+#boardList .acts{display:flex;gap:8px;flex-wrap:wrap}
+#boardList .acts button{border:1px solid #b89255;border-radius:999px;background:#fff7e6;color:#4a3216;padding:8px 14px;min-height:42px;font-size:13.5px}
+#boardList .acts button.p{background:#8c6428;color:#fff7e6;border-color:#8c6428;font-weight:700}
+.bf label{display:block;font-size:13px;color:#4a3216;margin:8px 0}.bf input,.bf select{display:block;width:100%;margin-top:4px;font-size:16px;padding:9px 10px;border:1px solid #d2b98a;border-radius:10px;background:#fffaf0;color:#2b1d10}
+.bf .lbl{font-size:13px;color:#4a3216;margin:10px 0 4px}.needSel{display:flex;flex-wrap:wrap;gap:6px}.needSel button{border:1px solid #b89255;border-radius:999px;background:#fff7e6;padding:6px 10px;min-height:38px;font-size:13px;color:#4a3216}.needSel button.on{background:#8c6428;color:#fff7e6}
+.bf .hint{font-size:12.5px;color:#7a5a2c}
+.bell{background:#fff3d6;border:1px solid #e2c47e;border-radius:14px;padding:10px 12px;font-size:13.5px;color:#3a2414}
+.bbar{height:8px;background:rgba(90,60,20,.15);border-radius:4px;margin:8px 0;overflow:hidden}.bbar i{display:block;height:100%;background:#d4a017;border-radius:4px}
+.bellRow{display:flex;justify-content:space-between;align-items:center;gap:8px}.bellRow button{border:1px solid #b89255;border-radius:999px;background:#fff7e6;color:#4a3216;padding:6px 12px;min-height:38px;font-size:13px}
+#boardCall{position:fixed;z-index:12;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;bottom:calc(env(safe-area-inset-bottom) + 70px);display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fff3d6,#f4dca6);color:#3a2414;border-radius:18px;padding:10px 10px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);width:min(92vw,440px);transition:.5s}
+#boardCall.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;animation:bcp 2.4s ease-in-out infinite}
+@keyframes bcp{50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(255,200,90,.35)}}
+#boardCall .bci{font-size:28px}#boardCall .bct{flex:1;display:flex;flex-direction:column;font-size:13px}#boardCall .bct b{font:700 17px "Shippori Mincho",serif}
+#boardCall button{border:0;border-radius:999px;background:#8c6428;color:#fff7e6;font-weight:700;padding:10px 16px;min-height:44px;font-size:14px}
+#boardCall .x{background:none;color:#7a5a2c;padding:6px;min-height:36px}
 </style>
+
 <div class="modal" id="verse"><div class="card"><div class="lead">ろうそくを灯しました。今日のあなたへ</div><blockquote id="vt"></blockquote><cite id="vr"></cite><button id="vclose">アーメン</button></div></div>
 
 <div class="modal" id="mat"><div class="sheet">
@@ -268,17 +308,17 @@ const loadEl=$('#load');
 /* ---------- renderer ---------- */
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
-let DPR=Math.min(devicePixelRatio||1,1.6), LITE=false;
+const MOB=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|Android/i.test(navigator.userAgent);let DPR=Math.min(devicePixelRatio||1,MOB?1.25:1.6), LITE=false;
 renderer.setPixelRatio(DPR);renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.6;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xbfc9d6,110,950);
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.05,8000);camera.rotation.order='YXZ';
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 
-const rt=new THREE.WebGLRenderTarget(innerWidth*DPR,innerHeight*DPR,{type:THREE.HalfFloatType,samples:4});
+const rt=new THREE.WebGLRenderTarget(innerWidth*DPR,innerHeight*DPR,{type:THREE.HalfFloatType,samples:MOB?0:4});
 const composer=new EffectComposer(renderer,rt);
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.6,.92);
@@ -709,7 +749,7 @@ const og=new THREE.Group();og.userData.tag='organ';og.position.set(-6.2,.5,-14.6
 
 const gltfL=new GLTFLoader();gltfL.setMeshoptDecoder(MeshoptDecoder);let modelsDone=0;
 function loadModel(file,H){return import(file).then(m=>new Promise((res,rej)=>{const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));gltfL.parse(bin.buffer,'',g=>{const o=g.scene;const b=new THREE.Box3().setFromObject(o),sz=b.getSize(V3());o.scale.setScalar(H/(sz.y||1));const b2=new THREE.Box3().setFromObject(o),c=b2.getCenter(V3());o.position.sub(V3(c.x,b2.min.y,c.z));
- o.traverse(n=>{if(n.isMesh){n.castShadow=n.receiveShadow=true;n.material.envMapIntensity=.45}});res(o)},rej)})).finally(()=>{window.__models=++modelsDone;renderer.shadowMap.needsUpdate=true})}
+ o.traverse(n=>{if(n.isMesh){n.castShadow=n.receiveShadow=true;n.material.envMapIntensity=.45}});res(o)},rej)})).finally(()=>{window.__models=++modelsDone;renderer.shadowMap.needsUpdate=true;if(typeof classifyZones==='function'&&loadEl.textContent==='準備ができました')classifyZones()})}
 function candleTips(obj){obj.updateMatrixWorld(true);const v=V3(),P=[];let top=-1e9;obj.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z);if(v.y>top)top=v.y}});
  const bb=new THREE.Box3().setFromObject(obj),h=bb.max.y-bb.min.y,th=top-h*.12,B=new Map();for(let i=0;i<P.length;i+=3){if(P[i+1]<th)continue;const k=Math.round(P[i]/.025)+','+Math.round(P[i+2]/.025),e=B.get(k);if(!e||P[i+1]>e[1])B.set(k,[P[i],P[i+1],P[i+2]])}
  const out=[];[...B.values()].sort((a,b)=>b[1]-a[1]).forEach(p=>{if(out.length<6&&out.every(q=>Math.hypot(q[0]-p[0],q[2]-p[2])>.07))out.push(p)});return out}
@@ -936,7 +976,7 @@ function leafC(){const c=cnv(256,256),x=c.getContext('2d');for(let k=0;k<95;k++)
 
 /* ---------- sky & sun ---------- */
 const sky=new Sky();sky.scale.setScalar(6000);scene.add(sky);
-const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:240});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.target.position.set(0,0,4);scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:2048,MOB?1024:2048);Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:240});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.target.position.set(0,0,4);scene.add(sun,sun.target);
 const hemi=new THREE.HemisphereLight(0xcfe0ff,0x6b5a40,.55);scene.add(hemi);
 const SUNCOL=new THREE.Color();
 const TODS=[
@@ -1108,48 +1148,67 @@ const inChapelXZ=(x,z)=>x>7.35&&x<CHAPEL.x1&&z>CHAPEL.z0&&z<CHAPEL.z1;
  const L=new THREE.PointLight(0xffd7a0,5,7,2);L.position.set(9.2,2.5,1.5);scene.add(L);
  const sp=add(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshBasicMaterial({color:0xffd9a0,alphaMap:T.softR,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}),10.4,.006,1.5,{rx:-Math.PI/2,cast:false});sp.renderOrder=2}
 // ===== コラボ掲示板（前庭、正面の扉の右手） =====
+const ANIMALS_E={wolf:'🐺',lamb:'🐑',leopard:'🐆',kid:'🐐',lion:'🦁',bear:'🐻',calf:'🐮',cow:'🐄'},ANIMALS_N={wolf:'狼',lamb:'小羊',leopard:'豹',kid:'子やぎ',lion:'若獅子',bear:'熊',calf:'子牛',cow:'牛'};
 const BOARD_POSTS=[
- ['🐆','豹','教会の窓を一緒にデザインしたい','絵が苦手でも大丈夫。色えらびから一緒に。','#f6e7b8'],
- ['🦁','若獅子','近所で小さな食堂を開きたい','いっしょに考えてくれる仲間を探しています。','#f3d2c4'],
- ['🐺','狼','「ひとりの夜」について話す会','答えは出なくていい会です。月曜の夜に。','#d9e4f0'],
- ['🐐','子やぎ','動画の編集、手伝えます','短い紹介動画なら、すぐ一緒に作れます。','#dcefd2'],
- ['🐻','熊','ギターの最初の一歩、教えます','コード3つで1曲。初めての人歓迎。','#efe0c8'],
- ['🐮','子牛','プログラミングを一緒に学びたい','同じくらい初心者の人と、ゆっくり。','#f0d9e6'],
- ['🐑','小羊','話を聴く時間があります','話したいことがある人、どうぞ。','#e6f0f4'],
- ['🐄','牛','週末の海辺のごみ拾い、見守ります','子ども連れの参加も歓迎です。','#e8ecd0']];
-const BOARD={x:7.0,z:25.4};
+ {e:'🐆',n:'豹',t:'教会の窓を一緒にデザインしたい',d:'絵が苦手でも大丈夫。色えらびから一緒に。',step:'好きな色を3つ持ち寄る15分',when:'土曜の午後・オンライン',need:['kid','lamb'],have:2,goal:4,c:'#f6e7b8'},
+ {e:'🦁',n:'若獅子',t:'近所で小さな食堂を開きたい',d:'いっしょに考えてくれる仲間を探しています。',step:'近所の食堂を1軒見に行く',when:'来週の平日夕方',need:['bear','kid'],have:1,goal:5,c:'#f3d2c4'},
+ {e:'🐺',n:'狼',t:'「ひとりの夜」について話す会',d:'答えは出なくていい会です。',step:'30分だけ、聞くだけ参加もOK',when:'月曜 21時・オンライン',need:['lamb','cow'],have:3,goal:6,c:'#d9e4f0'},
+ {e:'🐐',n:'子やぎ',t:'動画の編集、手伝えます',d:'短い紹介動画なら、すぐ一緒に作れます。',step:'撮りたいものを1行で送る',when:'いつでも',need:['leopard','lion'],have:1,goal:2,c:'#dcefd2'},
+ {e:'🐻',n:'熊',t:'ギターの最初の一歩、教えます',d:'コード3つで1曲。初めての人歓迎。',step:'ギターがなくても見学から',when:'日曜の朝',need:['lion','calf'],have:2,goal:4,c:'#efe0c8'},
+ {e:'🐮',n:'子牛',t:'プログラミングを一緒に学びたい',d:'同じくらい初心者の人と、ゆっくり。',step:'同じ教材の1章を読んでくる',when:'水曜の夜・オンライン',need:['calf','cow'],have:2,goal:4,c:'#f0d9e6'},
+ {e:'🐑',n:'小羊',t:'話を聴く時間があります',d:'話したいことがある人、どうぞ。',step:'まずは15分のおしゃべり',when:'平日の昼休み',need:['wolf'],have:1,goal:2,c:'#e6f0f4'},
+ {e:'🐄',n:'牛',t:'週末の海辺のごみ拾い、見守ります',d:'子ども連れの参加も歓迎です。',step:'軍手を持って集合するだけ',when:'土曜の朝・海辺',need:['calf','kid','lion'],have:4,goal:8,c:'#e8ecd0'}];
+const BOARD={x:6.8,z:25.4};
+const boardAnim={};
 {const g=new THREE.Group();g.position.set(BOARD.x,0,BOARD.z);g.rotation.y=Math.atan2(.8-BOARD.x,30.2-BOARD.z);scene.add(g);
- const W=3.4,H=2.0,Y=1.75,ow=woodM(1,1,true);
- for(const dx of[-W/2-.08,W/2+.08]){add(box(.16,3.05,.16),ow,dx,1.52,0,{p:g});add(box(.4,.12,.4),stoneM(.4,.2),dx,.06,0,{p:g})}
- add(box(W+.5,.12,.5),ow,0,Y+H/2+.42,0,{p:g});
- {const rf=new THREE.Shape();rf.moveTo(-W/2-.45,0);rf.lineTo(W/2+.45,0);rf.lineTo(0,.5);rf.closePath();add(new THREE.ExtrudeGeometry(rf,{depth:.62,bevelEnabled:false}),M({map:rep(T.slate,2,1),roughness:.8}),0,Y+H/2+.48,-.31,{p:g})}
- // 見出しの板
- {const c=cnv(1024,160),x=c.getContext('2d');x.fillStyle='#5a3a1e';x.fillRect(0,0,1024,160);for(let i=0;i<30;i++){x.strokeStyle=`rgba(0,0,0,${Math.random()*.15})`;x.lineWidth=1+Math.random()*3;x.beginPath();const y=Math.random()*160;x.moveTo(0,y);x.bezierCurveTo(300,y+8,700,y-8,1024,y+4);x.stroke()}
-  x.fillStyle='#f3dfa8';x.textAlign='center';x.font=`700 78px ${JPF}`;x.fillText('コラボ掲示板',512,92);x.font=`400 30px ${JPF}`;x.fillStyle='#e6cf98';x.fillText('いっしょにやりませんか',512,140);
-  const t=toTex(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;add(box(W+.2,.42,.08),[ow,ow,ow,ow,M({map:t,roughness:.7}),ow],0,Y+H/2+.2,.02,{p:g})}
- // 掲示面（コルク地に貼り紙）
- const CW=2048,CH2=1204,c=cnv(CW,CH2),x=c.getContext('2d');x.fillStyle='#b98a55';x.fillRect(0,0,CW,CH2);
+ const W=4.4,H=2.6,Y=1.95,ow=woodM(1,1,true);
+ for(const dx of[-W/2-.1,W/2+.1]){add(box(.2,3.85,.2),ow,dx,1.92,0,{p:g});add(box(.46,.14,.46),stoneM(.4,.2),dx,.07,0,{p:g})}
+ add(box(W+.6,.14,.56),ow,0,Y+H/2+.52,0,{p:g});
+ {const rf=new THREE.Shape();rf.moveTo(-W/2-.55,0);rf.lineTo(W/2+.55,0);rf.lineTo(0,.62);rf.closePath();add(new THREE.ExtrudeGeometry(rf,{depth:.7,bevelEnabled:false}),M({map:rep(T.slate,2,1),roughness:.8}),0,Y+H/2+.58,-.35,{p:g})}
+ // 見出しの板（金の文字）
+ {const c=cnv(1280,180),x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,180);gr.addColorStop(0,'#6b4422');gr.addColorStop(1,'#4a2c14');x.fillStyle=gr;x.fillRect(0,0,1280,180);
+  x.fillStyle='#ffd98a';x.textAlign='center';x.shadowColor='rgba(255,200,90,.9)';x.shadowBlur=18;x.font=`700 96px ${JPF}`;x.fillText('コラボ掲示板',640,104);x.shadowBlur=0;x.font=`500 34px ${JPF}`;x.fillStyle='#f3dfa8';x.fillText('やりたいこと × 手伝えること ＝ いっしょに',640,158);
+  const t=toTex(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;add(box(W+.3,.55,.1),[ow,ow,ow,ow,new THREE.MeshBasicMaterial({map:t,color:0xffffff}),ow],0,Y+H/2+.26,.03,{p:g,cast:false})}
+ // 掲示面
+ const CW=2048,CH2=1210,c=cnv(CW,CH2),x=c.getContext('2d');x.fillStyle='#b98a55';x.fillRect(0,0,CW,CH2);
  for(let i=0;i<26000;i++){x.fillStyle=`rgba(${Math.random()<.5?90:230},${Math.random()<.5?60:190},30,${Math.random()*.18})`;x.fillRect(Math.random()*CW,Math.random()*CH2,2+Math.random()*3,2+Math.random()*3)}
  x.textBaseline='top';
- const wrap=(t,mx,y,maxW,lh)=>{let line='';for(const ch of t){if(x.measureText(line+ch).width>maxW){x.fillText(line,mx,y);y+=lh;line=ch}else line+=ch}x.fillText(line,mx,y);return y+lh};
- BOARD_POSTS.forEach((p,i)=>{const col=i%4,row=Math.floor(i/4),cw=440,chh=430,px=64+col*490+((i*37)%20-10),py=150+row*500+((i*53)%24-12),rot=((i*29)%7-3)*.012;
+ const wrap=(t,mx,y,maxW,lh,max=9)=>{let line='',n=0;for(const ch of t){if(x.measureText(line+ch).width>maxW){x.fillText(line,mx,y);y+=lh;line=ch;if(++n>=max)return y}else line+=ch}x.fillText(line,mx,y);return y+lh};
+ BOARD_POSTS.forEach((p,i)=>{const col=i%4,row=Math.floor(i/4),cw=450,chh=440,px=50+col*495+((i*37)%16-8),py=140+row*500+((i*53)%20-10),rot=((i*29)%7-3)*.012;
   x.save();x.translate(px+cw/2,py+chh/2);x.rotate(rot);x.translate(-cw/2,-chh/2);
-  x.fillStyle='rgba(0,0,0,.28)';x.fillRect(8,10,cw,chh);x.fillStyle=p[4];x.fillRect(0,0,cw,chh);
-  x.font=`90px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.fillText(p[0],28,34);
-  x.fillStyle='#5b3d22';x.font=`600 34px ${JPF}`;x.fillText(p[1],140,66);
-  x.fillStyle='#2b1d10';x.font=`700 42px ${JPF}`;let y=wrap(p[2],28,150,cw-56,54);
-  x.fillStyle='#4a3520';x.font=`400 30px ${JPF}`;wrap(p[3],28,y+12,cw-56,40);
-  x.restore();x.fillStyle=['#c0392b','#2e6db4','#d4a017','#3f8f4e'][i%4];x.beginPath();x.arc(px+cw/2,py+10,13,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(px+cw/2-4,py+6,4,0,7);x.fill()});
- x.fillStyle='rgba(255,248,230,.92)';x.fillRect(560,40,928,80);x.fillStyle='#4a2c10';x.font=`600 40px ${JPF}`;x.textAlign='center';x.fillText('今月みんなでしかできないこと：クリスマスの鐘をみんなで鳴らす',1024,60);
- x.font=`400 26px ${JPF}`;x.fillStyle='rgba(40,25,10,.8)';x.fillText('※ いまは見本の募集です。タップすると大きく読めます。',1024,CH2-46);
+  x.fillStyle='rgba(0,0,0,.28)';x.fillRect(8,10,cw,chh);x.fillStyle=p.c;x.fillRect(0,0,cw,chh);
+  x.font=`84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.fillText(p.e,24,26);
+  x.fillStyle='#5b3d22';x.font=`600 32px ${JPF}`;x.fillText(p.n+'より',128,58);
+  x.fillStyle='#2b1d10';x.font=`700 44px ${JPF}`;let y=wrap(p.t,26,140,cw-52,56,3);
+  x.fillStyle='#4a3520';x.font=`500 28px ${JPF}`;y=wrap('最初の一歩：'+p.step,26,y+10,cw-52,38,2);
+  // 求む＋あと何人
+  x.fillStyle='rgba(90,50,20,.12)';x.fillRect(0,chh-92,cw,92);x.fillStyle='#3a2414';x.font=`600 28px ${JPF}`;x.fillText('求む',24,chh-78);
+  x.font=`44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;p.need.forEach((k,j)=>x.fillText((ANIMALS_E[k]||'？'),96+j*54,chh-86));
+  x.fillStyle='#b8321f';x.font=`700 30px ${JPF}`;x.textAlign='right';x.fillText(`あと${p.goal-p.have}人`,cw-22,chh-76);x.textAlign='left';
+  for(let k=0;k<p.goal;k++){x.fillStyle=k<p.have?'#c0392b':'rgba(80,50,20,.25)';x.beginPath();x.arc(cw-22-(p.goal-1-k)*22,chh-24,8,0,7);x.fill()}
+  x.restore();x.fillStyle=['#c0392b','#2e6db4','#d4a017','#3f8f4e'][i%4];x.beginPath();x.arc(px+cw/2,py+10,14,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(px+cw/2-4,py+6,4,0,7);x.fill()});
+ x.fillStyle='rgba(255,248,230,.95)';x.fillRect(330,30,1388,86);x.fillStyle='#4a2c10';x.font=`700 42px ${JPF}`;x.textAlign='center';x.fillText('🔔 今月みんなでしかできないこと：クリスマスの鐘をみんなで鳴らす',1024,52);
+ x.font=`500 28px ${JPF}`;x.fillStyle='rgba(40,25,10,.85)';x.fillText('※ いまは見本の募集です　―　タップすると大きく読めて「一緒にやりたい」を押せます',1024,CH2-44);
  const bt=toTex(c);bt.wrapS=bt.wrapT=THREE.ClampToEdgeWrapping;
- add(box(W+.2,H+.2,.12),ow,0,Y,-.06,{p:g});
- const face=add(new THREE.PlaneGeometry(W,H),M({map:bt,roughness:.9}),0,Y,.005,{p:g,cast:false});face.userData.tag='board';clickables.push(face);
- // 足もとの小さな花壇と、夜の灯り
+ add(box(W+.24,H+.24,.14),ow,0,Y,-.07,{p:g});
+ const face=add(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:bt,roughness:.9,emissive:0xffffff,emissiveMap:bt,emissiveIntensity:.18}),0,Y,.005,{p:g,cast:false});face.userData.tag='board';clickables.push(face);
+ // 光る縁取り
+ const glowM=new THREE.MeshBasicMaterial({color:0xffc870});boardAnim.glow=glowM;
+ for(const[w,h,xx,yy]of[[W+.36,.05,0,Y+H/2+.15],[W+.36,.05,0,Y-H/2-.15],[.05,H+.3,-W/2-.17,Y],[.05,H+.3,W/2+.17,Y]])add(box(w,h,.03),glowM,xx,yy,.03,{p:g,cast:false});
+ // 旗飾り
+ {const n=13,cols=[0xc0392b,0xe0a526,0x2e6db4,0x3f8f4e,0x7d3f94];const sh=new THREE.Shape();sh.moveTo(-.12,0);sh.lineTo(.12,0);sh.lineTo(0,-.24);sh.closePath();const fg=new THREE.ShapeGeometry(sh);
+  for(let k=0;k<n;k++){const t=k/(n-1),xx=(t-.5)*(W+.2),yy=Y+H/2+1.28-Math.sin(t*Math.PI)*.32;const f=add(fg,new THREE.MeshStandardMaterial({color:cols[k%5],side:THREE.DoubleSide,roughness:.7}),xx,yy,.22,{p:g,cast:false});f.rotation.z=((k%3)-1)*.06}
+  const pts=[];for(let k=0;k<=20;k++){const t=k/20;pts.push(V3((t-.5)*(W+.3),Y+H/2+1.3-Math.sin(t*Math.PI)*.32,.22))}g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x3a2a1a})))}
+ // 上に浮かぶ言葉
+ {const c2=cnv(1024,200),x2=c2.getContext('2d');x2.textAlign='center';x2.font=`700 92px ${JPF}`;x2.lineWidth=14;x2.strokeStyle='rgba(60,30,10,.55)';x2.strokeText('ここから、いっしょに。',512,128);x2.fillStyle='#fff3cf';x2.fillText('ここから、いっしょに。',512,128);
+  const t=toTex(c2);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;const sp=add(new THREE.PlaneGeometry(3.4,.66),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),0,Y+H/2+2.05,.1,{p:g,cast:false});boardAnim.banner=sp;boardAnim.bannerY=sp.position.y}
+ // 足もとの光の輪
+ {const c3=cnv(256,256),x3=c3.getContext('2d'),gr=x3.createRadialGradient(128,128,60,128,128,126);gr.addColorStop(0,'rgba(255,210,120,0)');gr.addColorStop(.7,'rgba(255,210,120,.9)');gr.addColorStop(1,'rgba(255,210,120,0)');x3.fillStyle=gr;x3.fillRect(0,0,256,256);
+  const ring=add(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c3),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),0,.03,1.6,{p:g,rx:-Math.PI/2,cast:false});ring.userData.tag='board';clickables.push(ring);boardAnim.ring=ring}
  add(box(W+.6,.18,.5),stoneM(1,.2),0,.09,.45,{p:g});
- for(let k=0;k<14;k++)add(new THREE.SphereGeometry(.07,8,6),M({color:[0xf4f0e6,0xe7c94b,0xb56aa8,0xf4f0e6][k%4],roughness:.8}),-W/2+.1+k*(W-.2)/13,.24,.45+((k%2)-.5)*.12,{p:g,cast:false});
- const bl=new THREE.PointLight(0xffd7a0,1.2,6,2);bl.position.set(0,Y+H/2+.25,.8);g.add(bl);window.__boardLight=bl;
- const cs=Math.cos(g.rotation.y),sn=Math.sin(g.rotation.y);for(let k=-4;k<=4;k++){const lx=k*.45;OBS.push([BOARD.x+lx*cs,BOARD.z-lx*sn,.38])}}
+ for(let k=0;k<18;k++)add(new THREE.SphereGeometry(.07,8,6),M({color:[0xf4f0e6,0xe7c94b,0xb56aa8,0xf4f0e6][k%4],roughness:.8}),-W/2+.1+k*(W-.2)/17,.24,.45+((k%2)-.5)*.12,{p:g,cast:false});
+ const bl=new THREE.PointLight(0xffd7a0,1.4,7,2);bl.position.set(0,Y+H/2+.3,1.0);g.add(bl);
+ const cs=Math.cos(g.rotation.y),sn=Math.sin(g.rotation.y);for(let k=-5;k<=5;k++){const lx=k*.47;OBS.push([BOARD.x+lx*cs,BOARD.z-lx*sn,.38])}}
 /* ---------- player & controls ---------- */
 const P={x:.8,z:30.2,y:1.62,yaw:0,pitch:.05};let fly=null,walkTo=null;
 const piersHit=(x,z)=>PIERS.some(pz=>Math.abs(Math.abs(x)-NAVE_A)<.6&&Math.abs(z-pz)<.6);
@@ -1161,7 +1220,10 @@ function move(dx,dz){if(valid(P.x+dx,P.z+dz)){P.x+=dx;P.z+=dz;return true}if(val
 const isInside=()=>(Math.abs(P.x)<7.6&&P.z>-17&&P.z<19.6)||inChapelXZ(P.x,P.z);
 // drag look
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&J.id===null&&e.clientX<innerWidth*.5&&e.clientY>innerHeight*.28){floatJoy(e);return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===J.id&&J.float)jm(e)});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===J.id&&J.float){const moved=Math.hypot(e.clientX-J.sx,e.clientY-J.sy),dt=performance.now()-J.t;jend();if(moved<10&&dt<350)tap(e.clientX,e.clientY)}});
+canvas.addEventListener('pointercancel',e=>{if(e.pointerId===J.id&&J.float)jend()});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(fly)return;P.yaw+=dx*.0042;P.pitch=Math.max(-1.25,Math.min(1.25,P.pitch+dy*.0042))});
 canvas.addEventListener('pointerup',e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy),dt=performance.now()-drag.t;drag=null;if(moved<8&&dt<400)tap(e.clientX,e.clientY)});
 canvas.addEventListener('pointercancel',()=>drag=null);
@@ -1175,8 +1237,9 @@ function tap(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCame
 const joy=$('#joy'),knob=$('#knob');let J={x:0,y:0,id:null};
 joy.addEventListener('pointerdown',e=>{J.id=e.pointerId;joy.setPointerCapture(e.pointerId);jm(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===J.id)jm(e)});
-const jend=()=>{J={x:0,y:0,id:null};knob.style.transform=''};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
-function jm(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}J.x=x;J.y=y;knob.style.transform=`translate(${x*34}px,${y*34}px)`;walkTo=null;fly=null}
+const jend=()=>{J={x:0,y:0,id:null};knob.style.transform='';joy.classList.remove('float');joy.style.left=joy.style.top=joy.style.bottom=''};
+function floatJoy(e){J={x:0,y:0,id:e.pointerId,float:true,sx:e.clientX,sy:e.clientY,t:performance.now()};try{canvas.setPointerCapture(e.pointerId)}catch(err){}joy.classList.add('float');joy.style.left=(e.clientX-75)+'px';joy.style.top=(e.clientY-75)+'px';joy.style.bottom='auto';walkTo=null}joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+function jm(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}J.x=x;J.y=y;knob.style.transform=`translate(${x*(J.float?46:34)}px,${y*(J.float?46:34)}px)`;walkTo=null;fly=null}
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});
 
 // spots
@@ -1213,7 +1276,7 @@ $('#vclose').onclick=()=>$('#verse').classList.remove('open');
 $('#verse').onclick=e=>{if(e.target.id==='verse')$('#verse').classList.remove('open')};
 $('#bMat').onclick=()=>$('#mat').classList.add('open');$('#mclose').onclick=()=>$('#mat').classList.remove('open');
 $('#bSound').onclick=()=>{audioInit();muted=!muted;master.gain.setTargetAtTime(muted?0:.95,AC.currentTime,.1);$('#bSound span').textContent=muted?'音 OFF':'音 ON'};
-$('#bLite').onclick=e=>{LITE=!LITE;DPR=LITE?1:Math.min(devicePixelRatio||1,1.6);renderer.setPixelRatio(DPR);bloom.enabled=!LITE;renderer.shadowMap.enabled=!LITE;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true});resize();renderer.shadowMap.needsUpdate=true;e.target.textContent=LITE?'高画質に戻す':'軽量モードにする'};
+$('#bLite').onclick=e=>{LITE=!LITE;DPR=LITE?.85:Math.min(devicePixelRatio||1,MOB?1.25:1.6);PERF.max=DPR;renderer.setPixelRatio(DPR);bloom.enabled=!LITE;renderer.shadowMap.enabled=!LITE;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true});resize();renderer.shadowMap.needsUpdate=true;e.target.textContent=LITE?'高画質に戻す':'軽量モードにする'};
 
 // prompts
 const GPT=[['側面のステンドグラス（縦長 1:3）','明治時代に建てられた長崎の煉瓦造りの教会にある、縦長の尖頭アーチ形ステンドグラスを真正面から写した写真。縦横比1:3。中央に赤い椿の花のメダリオン、まわりに深い青・ルビー色・琥珀色・緑の手吹きガラス片と黒い鉛線。古いガラスのゆらぎと小さな気泡。背後から朝日が透けて宝石のように光っている。窓の外側は真っ黒、壁や額縁は写さない。'],
@@ -1244,6 +1307,26 @@ addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();let expo=.6,started=false,T0=0;
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 
+/* ---------- 軽さの工夫：見えない側を描かない・自動で画質を合わせる ---------- */
+const ZL={state:-1,ext:false,int:true};
+function zoneOfBox(b){const inMain=b.min.x>-7.1&&b.max.x<7.1&&b.min.z>-17.6&&b.max.z<14.85&&b.max.y<8.7,inChap=b.min.x>6.9&&b.max.x<11.3&&b.min.z>-.2&&b.max.z<3.2&&b.max.y<3.0;
+ if(inMain||inChap)return 1;if(b.min.x>7.7||b.max.x<-7.7||b.min.z>15.5||b.max.z<-17.9||(b.max.x-b.min.x)>40)return 2;return 0}
+function classifyZones(){scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.userData.zone!==undefined)return;
+  if(o.isLight){if(o.isPointLight||o.isSpotLight){const p=o.getWorldPosition(V3());o.userData.zone=zoneOfBox(new THREE.Box3(p,p))}return}
+  if(!(o.isMesh||o.isPoints||o.isLine))return;let b;
+  if(o.isInstancedMesh){o.computeBoundingBox();b=o.boundingBox.clone().applyMatrix4(o.matrixWorld)}else{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
+  const z=zoneOfBox(b);o.userData.zone=z;if(z)o.layers.set(z)});ZL.state=-1}
+ray.layers.enableAll();sun.shadow.camera.layers.enableAll();
+function updateZones(){const ins=isInside(),z=P.z;
+ // 奥まで入ったら外を描かない／外で扉が閉じていたら中を描かない（境目は少し余裕をもたせる）
+ if(ins){if(z<7)ZL.ext=false;else if(z>9)ZL.ext=true}else ZL.ext=true;
+ if(!ins&&doorOpen<.02)ZL.int=false;else ZL.int=true;
+ const st=(ZL.int?1:0)|(ZL.ext?2:0);if(st===ZL.state)return;ZL.state=st;camera.layers.set(0);if(ZL.int)camera.layers.enable(1);if(ZL.ext)camera.layers.enable(2);
+ scene.traverse(l=>{if(l.isLight&&l.userData.zone===1)l.visible=ZL.int;else if(l.isLight&&l.userData.zone===2)l.visible=ZL.ext})}
+const PERF={acc:0,n:0,max:DPR,on:false};
+function perfStep(dt){if(!PERF.on||window.__dt||document.hidden)return;PERF.acc+=dt;PERF.n++;if(PERF.acc<3)return;const fps=PERF.n/PERF.acc;PERF.acc=0;PERF.n=0;
+ if(fps<30){if(DPR>.72){DPR=Math.max(.72,+(DPR*.85).toFixed(2));renderer.setPixelRatio(DPR);resize()}else if(bloom.enabled)bloom.enabled=false}
+ else if(fps>57&&DPR<PERF.max){DPR=Math.min(PERF.max,+(DPR*1.1).toFixed(2));renderer.setPixelRatio(DPR);resize()}}
 /* ---------- 敷居の儀式：分身の動物を選ぶ ---------- */
 const ANIMALS=[
  {k:'wolf',e:'🐺',n:'狼',b:'問いや悩みを持ってきた',meet:'小羊',z:'A',t:'狼と小羊のテーブル'},
@@ -1256,15 +1339,16 @@ const ANIMALS=[
  {k:'cow',e:'🐄',n:'牛',b:'見守るゆとりがある',meet:'子牛',z:'D',t:'小さな子の椅子'}];
 const ZONESPOT={A:[.35,1.62,9.4,-2.35,.8,5.2],B:[-.2,1.62,-3.2,-2.7,1.3,-5.6],C:[-.35,1.62,9.4,2.35,.6,5.2],D:[.2,1.62,-3.2,2.35,.5,-5.6]};
 const zoneIdx={};for(const k in ZONESPOT){zoneIdx[k]=SPOTS.length;SPOTS.push([k,()=>ZONESPOT[k]])}
-let ME=null,riteShown=false,apick=null,newbie=false;
+let ME=null,riteShown=false,apick=null,newbie=false,aview='third';
 try{const v=JSON.parse(localStorage.getItem('hikari-me')||'null');if(v&&ANIMALS.some(a=>a.k===v.k))ME=v}catch(e){}
 $('#aniGrid').innerHTML=ANIMALS.map(a=>`<button class="ani" data-k="${a.k}"><span class="e">${a.e}</span><span><b>${a.n}</b><span>${a.b}</span></span></button>`).join('');
 $('#aniGrid').addEventListener('click',e=>{const b=e.target.closest('.ani');if(!b)return;apick=b.dataset.k;for(const x of $('#aniGrid').children)x.classList.toggle('on',x===b);$('#riteGo').disabled=false});
 $('#newMark').onclick=()=>{newbie=!newbie;$('#newMark').classList.toggle('on',newbie)};
-function openRite(){riteShown=true;apick=ME?.k||null;newbie=!!ME?.newbie;for(const x of $('#aniGrid').children)x.classList.toggle('on',x.dataset.k===apick);$('#newMark').classList.toggle('on',newbie);$('#riteGo').disabled=!apick;walkTo=null;$('#rite').classList.add('open')}
+$('#viewSel').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;aview=b.dataset.v;for(const x of $('#viewSel').querySelectorAll('[data-v]'))x.classList.toggle('on',x===b)});
+function openRite(){riteShown=true;apick=ME?.k||null;newbie=!!ME?.newbie;aview=ME?.view||'third';for(const x of $('#viewSel').querySelectorAll('[data-v]'))x.classList.toggle('on',x.dataset.v===aview);for(const x of $('#aniGrid').children)x.classList.toggle('on',x.dataset.k===apick);$('#newMark').classList.toggle('on',newbie);$('#riteGo').disabled=!apick;walkTo=null;$('#rite').classList.add('open')}
 function showMe(){const a=ANIMALS.find(a=>a.k===ME?.k);if(!a){$('#me').classList.remove('show');return}$('#meE').textContent=a.e+(ME.newbie?'🌱':'');$('#meN').textContent=a.n;$('#meS').textContent=a.b;$('#me').classList.add('show')}
 function showMeet(){const a=ANIMALS.find(a=>a.k===ME?.k);if(!a)return;$('#meetT').textContent=`${a.e} ${a.n}のあなたは「${a.t}」で${a.meet}と出会えます。`+(ME.newbie?'どの場でも、小さな子の声から先に聴きます。':'');$('#meet').classList.add('show');clearTimeout(showMeet.t);showMeet.t=setTimeout(()=>$('#meet').classList.remove('show'),16000)}
-$('#riteGo').onclick=()=>{if(!apick)return;ME={k:apick,newbie};try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}$('#rite').classList.remove('open');showMe();showMeet();if(AV.k!==ME.k)loadAvatar(ME.k);try{audioInit();const t=AC.currentTime+.05,o=chain(null);[[988,0],[1319,.22]].forEach(([f,d])=>{for(const[r,a]of[[1,1],[2.76,.4],[5.4,.15]]){const q=AC.createOscillator(),g=AC.createGain();q.frequency.value=f*r;env(g,t+d,.004,.03*a,2/r);q.connect(g);g.connect(o);q.start(t+d);q.stop(t+d+2.6)}})}catch(e){}};
+$('#riteGo').onclick=()=>{if(!apick)return;ME={k:apick,newbie,view:aview};try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}$('#rite').classList.remove('open');showMe();showMeet();if(AV.k!==ME.k)loadAvatar(ME.k);else setThird(ME.view!=='first');try{audioInit();const t=AC.currentTime+.05,o=chain(null);[[988,0],[1319,.22]].forEach(([f,d])=>{for(const[r,a]of[[1,1],[2.76,.4],[5.4,.15]]){const q=AC.createOscillator(),g=AC.createGain();q.frequency.value=f*r;env(g,t+d,.004,.03*a,2/r);q.connect(g);g.connect(o);q.start(t+d);q.stop(t+d+2.6)}})}catch(e){}};
 $('#riteSkip').onclick=()=>{$('#rite').classList.remove('open')};
 $('#me').onclick=openRite;
 $('#meetGo').onclick=()=>{const a=ANIMALS.find(a=>a.k===ME?.k);if(a)goSpot(zoneIdx[a.z]);$('#meet').classList.remove('show')};
@@ -1277,21 +1361,21 @@ function riteCheck(){if(riteShown||fly)return;if(isInside()&&P.z<13.6&&Math.abs(
 const AV_FILES={wolf:'./av_wolf.js'};
 const AV={k:null,obj:null,mixer:null,act:null,third:false,head:0,w:0,lx:0,lz:0,spd:0,blob:null,loading:null};
 {const c=cnv(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
- AV.blob=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));AV.blob.rotation.x=-Math.PI/2;AV.blob.renderOrder=3;AV.blob.visible=false;scene.add(AV.blob)}
+ AV.blob=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));AV.blob.rotation.x=-Math.PI/2;AV.blob.renderOrder=3;AV.blob.visible=false;AV.blob.userData.zone=0;scene.add(AV.blob)}
 function avFacing(o){// 体の長い軸と頭の向きから、正面を+zにそろえる角度を求める
  const xs=[],ys=[],zs=[],v=V3();o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i);xs.push(v.x);ys.push(v.y);zs.push(v.z)}});
  const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,mz=zs.reduce((a,b)=>a+b)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=xs[i]-mx,dz=zs[i]-mz;a+=dx*dx;b+=dz*dz;c+=dx*dz}
  const ang=.5*Math.atan2(2*c,a-b);let ax=Math.cos(ang),az=Math.sin(ang);const idx=[...ys.keys()].sort((p,q)=>ys[q]-ys[p]).slice(0,Math.max(1,n*.08|0));let hp=0;for(const i of idx)hp+=(xs[i]-mx)*ax+(zs[i]-mz)*az;if(hp<0){ax=-ax;az=-az}
  return Math.atan2(-ax,az)}
-function loadAvatar(k){const f=AV_FILES[k];if(AV.obj){scene.remove(AV.obj);AV.obj=null;AV.mixer=null}AV.k=k;setThird(false);if(!f){$('#viewBtn').style.display='none';return}
+function loadAvatar(k){const f=AV_FILES[k];if(AV.obj){scene.remove(AV.obj);AV.obj=null;AV.mixer=null}AV.k=k;setThird(false);if(!f){$('#viewBtn').style.display='none';if(ME&&ME.view!=='first')setTimeout(()=>toast(`${ANIMALS.find(a=>a.k===k)?.n||''}の姿はいま準備中です。それまでは本人視点で歩きます。`,4200),900);return}
  AV.loading=k;import(f).then(m=>new Promise((res,rej)=>{const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));gltfL.parse(bin.buffer,'',res,rej)})).then(g=>{if(AV.loading!==k)return;
   const inner=g.scene,wrap=new THREE.Group(),b=new THREE.Box3().setFromObject(inner),sz=b.getSize(V3());inner.scale.setScalar(.95/(sz.y||1));const b2=new THREE.Box3().setFromObject(inner),cc=b2.getCenter(V3());inner.position.sub(V3(cc.x,b2.min.y,cc.z));
   const yaw0=avFacing(inner);const turn=new THREE.Group();turn.rotation.y=yaw0;turn.add(inner);wrap.add(turn);
-  inner.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=true;n.frustumCulled=false;if(n.material)n.material.envMapIntensity=.5}});
+  inner.traverse(n=>{n.userData.zone=0;if(n.isMesh){n.castShadow=false;n.receiveShadow=true;n.frustumCulled=false;if(n.material)n.material.envMapIntensity=.5}});
   scene.add(wrap);AV.obj=wrap;AV.head=P.yaw+Math.PI;
   if(g.animations.length){AV.mixer=new THREE.AnimationMixer(inner);AV.act=AV.mixer.clipAction(g.animations[0]);AV.act.play();AV.act.setEffectiveWeight(0)}
-  $('#viewBtn').style.display='';setThird(true);toast(`${ANIMALS.find(a=>a.k===k)?.n||''}になりました。左上のボタンで見え方を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
-function setThird(on){AV.third=!!on&&!!AV.obj;$('#viewBtn').textContent=AV.third?'👁 自分の目で見る':'🐾 動物の姿で歩く';if(AV.obj)AV.obj.visible=AV.third;AV.blob.visible=AV.third}
+  $('#viewBtn').style.display='';setThird(ME?.view!=='first');toast(`${ANIMALS.find(a=>a.k===k)?.n||''}になりました。左上のボタンで客観視点と本人視点を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
+function setThird(on){AV.third=!!on&&!!AV.obj;$('#viewBtn').textContent=AV.third?'👁 本人視点にする':'🐾 客観視点にする';if(AV.obj)AV.obj.visible=AV.third;AV.blob.visible=AV.third}
 const groundY=(x,z)=>(isInside()&&z<-11.75&&Math.abs(x)<6.6)?.5:0;
 function avatarStep(dt){if(!AV.obj){return false}
  const mx=P.x-AV.lx,mz=P.z-AV.lz;AV.lx=P.x;AV.lz=P.z;const d=Math.hypot(mx,mz),v=dt>0?d/dt:0;AV.spd+=(v-AV.spd)*Math.min(1,dt*8);
@@ -1304,12 +1388,54 @@ function avatarStep(dt){if(!AV.obj){return false}
  const pit=Math.max(-.6,Math.min(.35,P.pitch)),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let dist=2.7;
  for(let k=0;k<10;k++){const cx=P.x+sy*dist,cz=P.z+cy*dist;if(valid(cx,cz)||(!isInside()&&Math.abs(cx)>8.5))break;dist*=.8}
  const cyy=gy+1.25-pit*1.6;camera.position.set(P.x+sy*dist*Math.cos(pit),Math.max(gy+.45,cyy),P.z+cy*dist*Math.cos(pit));camera.rotation.set(pit-.22,P.yaw,0);return true}
-$('#viewBtn').onclick=()=>setThird(!AV.third);if(ME)loadAvatar(ME.k);
-/* ---------- コラボ掲示板 ---------- */
-$('#boardList').innerHTML=BOARD_POSTS.map((p,i)=>`<div class="bp" style="background:${p[4]}"><small>${p[0]} ${p[1]}</small><b>${p[2]}</b><p>${p[3]}</p><button data-i="${i}">一緒にやりたい</button></div>`).join('');
-$('#boardList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.textContent='気持ちを受け取りました';b.disabled=true;toast('ありがとうございます。本当の受付が始まったら、ここから返事が届くようにします。',4200)});
-function openBoard(){walkTo=null;$('#mBoard').classList.add('open')}
+$('#viewBtn').onclick=()=>{setThird(!AV.third);if(ME){ME.view=AV.third?'third':'first';try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}}};if(ME)loadAvatar(ME.k);
+/* ---------- コラボ掲示板：募集を読む・加わる・知らせる・書く ---------- */
+const BSTORE={get(){try{return JSON.parse(localStorage.getItem('hikari-board')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('hikari-board',JSON.stringify(v))}catch(e){}}};
+let BST=Object.assign({joined:{},mine:[],bell:false},BSTORE.get());
+let boardTab='rec';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function allPosts(){return[...BST.mine.map((p,i)=>({...p,mineIdx:i})),...BOARD_POSTS.map((p,i)=>({...p,id:'s'+i}))]}
+function forMe(p){return ME&&p.need.includes(ME.k)}
+function postCard(p){const id=p.id,joined=!!BST.joined[id],have=p.have+(joined?1:0),left=Math.max(0,p.goal-have),me=forMe(p);
+ const chips=p.need.map(k=>`<span class="chip${ME&&ME.k===k?' me':''}">${ANIMALS_E[k]} ${ANIMALS_N[k]}</span>`).join('');
+ const dots=Array.from({length:p.goal},(_,k)=>`<i class="${k<have?'on':''}"></i>`).join('');
+ return `<div class="bp" style="background:${p.c||'#f4ecd8'}">${me?'<span class="rec">あなたにぴったり</span>':''}${p.mineIdx!==undefined?'<span class="rec mine">あなたの募集</span>':''}
+ <small>${p.e} ${esc(p.n)}より</small><b>${esc(p.t)}</b>${p.d?`<p>${esc(p.d)}</p>`:''}
+ <div class="meta"><div>👣 最初の一歩：${esc(p.step)}</div><div>🕰 ${esc(p.when)}</div></div>
+ <div class="need">求む ${chips}</div>
+ <div class="prog"><span class="dots">${dots}</span><span class="left">${left?`あと${left}人で始まります`:'仲間がそろいました！'}</span></div>
+ <div class="acts">${p.mineIdx!==undefined?`<button data-del="${p.mineIdx}">取り下げる</button>`:`<button class="${joined?'':'p'}" data-join="${id}">${joined?'参加予定です（取り消す）':'一緒にやりたい'}</button>`}<button data-share="${esc(id)}">🕊 知らせる</button></div></div>`}
+function renderBoard(){const posts=allPosts(),rec=posts.filter(forMe);
+ $('#bTabs').innerHTML=[['rec',`あなたにおすすめ ${rec.length}`],['all',`すべて ${posts.length}`],['new','＋ 募集を書く']].map(([k,l])=>`<button data-tab="${k}" class="${boardTab===k?'on':''}">${l}</button>`).join('');
+ const meLine=ME?`${ANIMALS_E[ME.k]} ${ANIMALS_N[ME.k]}のあなたを求めている募集を、先に並べています。`:'教会の中で今日の動物を選ぶと、あなたを求めている募集がわかります。';
+ if(boardTab==='new'){$('#boardList').innerHTML=`<form id="bForm" class="bf"><p class="hint">大きな計画より、15分でできる「最初の一歩」を書くと人が集まりやすくなります。</p>
+  <label>やりたいこと<input name="t" maxlength="40" required placeholder="例：教会の庭に花を植えたい"></label>
+  <label>最初の一歩（15分でできること）<input name="step" maxlength="40" required placeholder="例：植えたい花を1つずつ持ち寄る"></label>
+  <label>いつ・どこで<input name="when" maxlength="30" placeholder="例：土曜の朝・前庭"></label>
+  <div class="lbl">いっしょにやりたい仲間（いくつでも）</div><div class="needSel">${Object.keys(ANIMALS_E).map(k=>`<button type="button" data-need="${k}">${ANIMALS_E[k]} ${ANIMALS_N[k]}</button>`).join('')}</div>
+  <label>何人でやりたい？<select name="goal">${[2,3,4,5,6,8].map(n=>`<option${n===4?' selected':''}>${n}</option>`).join('')}</select></label>
+  <div class="row"><button class="p" type="submit">掲示板に貼る</button></div>
+  <p class="note">いまは、この端末の中だけに貼られます。みんなと共有する仕組みは準備中です。</p></form>`;return}
+ const list=(boardTab==='rec'?(rec.length?rec:posts):posts).slice().sort((a,b)=>(b.mineIdx!==undefined)-(a.mineIdx!==undefined)||forMe(b)-forMe(a));
+ $('#boardList').innerHTML=`<p class="hint">${meLine}${boardTab==='rec'&&!rec.length&&ME?'<br>いまはぴったりの募集がないので、すべてを並べています。':''}</p>`+list.map(postCard).join('');
+ $('#bellN').textContent=`${12+(BST.bell?1:0)} / 30`;$('#bellBar').style.width=`${(12+(BST.bell?1:0))/30*100}%`;$('#bellBtn').textContent=BST.bell?'参加します（取り消す）':'鐘の当番に加わる'}
+function openBoard(){walkTo=null;if(boardTab==='rec'&&!ME)boardTab='all';$('#boardCall').classList.remove('show');renderBoard();$('#mBoard').classList.add('open')}
+$('#bTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;boardTab=b.dataset.tab;renderBoard()});
+$('#boardList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.join){const id=b.dataset.join;if(BST.joined[id])delete BST.joined[id];else{BST.joined[id]=1;const p=allPosts().find(q=>q.id===id);const left=p?p.goal-p.have-1:1;toast(left>0?`参加の気持ちを貼りました。あと${left}人で始まります。知り合いにも知らせてみませんか？`:'仲間がそろいました！最初の一歩の日時を決めましょう。',4600)}BSTORE.set(BST);renderBoard();return}
+ if(b.dataset.share){const p=allPosts().find(q=>q.id===b.dataset.share);if(!p)return;const url=location.href.split('#')[0],text=`「${p.t}」いっしょにやりませんか？ 最初の一歩は「${p.step}」。ひかりの丘教会のコラボ掲示板より`;
+  try{if(navigator.share){await navigator.share({title:'コラボ掲示板',text,url});return}await navigator.clipboard.writeText(text+' '+url);toast('知らせる文をコピーしました。LINEなどに貼って送れます。',4200)}catch(err){}return}
+ if(b.dataset.del!==undefined){BST.mine.splice(+b.dataset.del,1);BSTORE.set(BST);renderBoard();return}
+ if(b.dataset.need){b.classList.toggle('on');return}});
+$('#boardList').addEventListener('submit',e=>{e.preventDefault();const f=e.target,need=[...f.querySelectorAll('.needSel .on')].map(b=>b.dataset.need);if(!need.length){toast('いっしょにやりたい仲間を1つ以上選んでください',3000);return}
+ const a=ME?ANIMALS.find(x=>x.k===ME.k):null;BST.mine.unshift({id:'m'+Date.now(),e:a?a.e:'🌱',n:a?a.n:'あなた',t:f.t.value.trim(),step:f.step.value.trim(),when:f.when.value.trim()||'相談して決める',need,have:1,goal:+f.goal.value,c:'#fff3d6'});BSTORE.set(BST);boardTab='all';renderBoard();toast('掲示板に貼りました。「知らせる」で仲間を呼んでみましょう。',4200)});
+$('#bellBtn').onclick=()=>{BST.bell=!BST.bell;BSTORE.set(BST);renderBoard();if(BST.bell){try{ringBells()}catch(e){}}};
 $('#boardIn').onclick=()=>{$('#mBoard').classList.remove('open');goSpot(SPOTS.findIndex(s=>s[0]==='正面の扉'))};
+$('#boardCallGo').onclick=openBoard;$('#boardCallX').onclick=()=>$('#boardCall').classList.remove('show');
+function boardIntro(){const d=innerWidth<innerHeight?6.4:4.3,nx=-.78,nz=.625,tx=BOARD.x+nx*d,tz=BOARD.z+nz*d,b2=lookAt(tx,1.62,tz,BOARD.x,2.5,BOARD.z);
+ setTimeout(()=>{if(fly||walkTo)return;fly={t:0,dur:2.6,from:{x:P.x,z:P.z,y:P.y,yaw:P.yaw,pitch:P.pitch},to:{x:tx,z:tz,y:1.62,yaw:b2.yaw,pitch:b2.pitch}};
+  setTimeout(()=>{$('#boardCallN').textContent=`いま${allPosts().length}件の募集`;$('#boardCall').classList.add('show')},1800)},1500)}
+function boardStep(time){if($('#boardCall').classList.contains('show')&&(isInside()||Math.hypot(P.x-BOARD.x,P.z-BOARD.z)>16))$('#boardCall').classList.remove('show');if(boardAnim.banner)boardAnim.banner.position.y=boardAnim.bannerY+Math.sin(time*1.4)*.06;if(boardAnim.ring){const k=.85+.15*Math.sin(time*2.4);boardAnim.ring.scale.setScalar(k);boardAnim.ring.material.opacity=.55+.4*Math.sin(time*2.4)}if(boardAnim.glow)boardAnim.glow.color.setHSL(.11,.9,.62+.12*Math.sin(time*1.8))}
 /* ---------- 回復の礼拝堂の機能 ---------- */
 const inChapel=()=>inChapelXZ(P.x,P.z)&&P.x>7.5;
 let wasChapel=false;
@@ -1353,18 +1479,18 @@ $('#nightNext').onclick=()=>{if(ni<NIGHT.length-1){ni++;nightShow()}else $('#mNi
 // つらいとき
 $('#cSos').onclick=()=>openM('#mSos');
 function chapelStep(dt){const c=inChapel();if(c!==wasChapel){wasChapel=c;$('#cbar').classList.toggle('show',c);if(c){$('#meet').classList.remove('show');toast('回復の礼拝堂です。ここでは話さなくてかまいません。',4200)}else{stopAwe();toast('広間の今日の問い：「ひとりの夜、どう過ごしてる？」',5200)}}aweStep(dt)}
-function step(){const dt=window.__dt||Math.min(.05,clock.getDelta()),time=clock.elapsedTime;riteCheck();chapelStep(dt);
+function step(){const dt=window.__dt||Math.min(.05,clock.getDelta()),time=clock.elapsedTime;riteCheck();chapelStep(dt);updateZones();perfStep(dt);boardStep(time);
  if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(1,fly.t)),a=fly.from,b=fly.to;
   const nx=a.x+(b.x-a.x)*k,nz=a.z+(b.z-a.z)*k;
   // route through the door when crossing inside/outside
   P.x=nx;P.z=nz;P.y=a.y+(b.y-a.y)*k;P.yaw=a.yaw+(b.yaw-a.yaw)*k;P.pitch=a.pitch+(b.pitch-a.pitch)*k;if(fly.t>=1)fly=null}
- else{let f=-J.y,s=J.x;if(keys.KeyW||keys.ArrowUp)f=1;if(keys.KeyS||keys.ArrowDown)f=-1;if(keys.KeyA)s=-1;if(keys.KeyD)s=1;if(keys.ArrowLeft)P.yaw+=dt*1.6;if(keys.ArrowRight)P.yaw-=dt*1.6;
-  const sp=(isInside()?1.9:3.6)*(keys.ShiftLeft?1.8:1);
+ else{const dz=v=>Math.abs(v)<.12?0:v;let f=-dz(J.y),s=dz(J.x);if(keys.KeyW||keys.ArrowUp)f=1;if(keys.KeyS||keys.ArrowDown)f=-1;if(keys.KeyA)s=-1;if(keys.KeyD)s=1;if(keys.ArrowLeft)P.yaw+=dt*1.6;if(keys.ArrowRight)P.yaw-=dt*1.6;
+  const jl=Math.hypot(J.x,J.y),sp=(isInside()?1.9:3.6)*(keys.ShiftLeft?1.8:1)*(jl>.92?1.45:1);
   if(f||s){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);move((-sy*f+cy*s)*sp*dt,(-cy*f-sy*s)*sp*dt);}
   else if(walkTo){const dx=walkTo.x-P.x,dz=walkTo.z-P.z,l=Math.hypot(dx,dz);if(l<.25)walkTo=null;else{const v=Math.min(l,sp*dt);if(!move(dx/l*v,dz/l*v))walkTo=null}}}
  if(!avatarStep(dt)){camera.position.set(P.x,P.y+Math.sin(time*1.1)*.006,P.z);camera.rotation.set(P.pitch,P.yaw,0)}
  // doors
- const near=Math.hypot(P.x,P.z-20)<9||isInside();const pd=doorOpen;doorOpen+=((near?1:0)-doorOpen)*Math.min(1,dt*1.6);if(pd<.04&&doorOpen>=.04)doorCreak();
+ const near=Math.hypot(P.x,P.z-20)<9||(isInside()&&P.z>8&&Math.abs(P.x)<7.6);const pd=doorOpen;doorOpen+=((near?1:0)-doorOpen)*Math.min(1,dt*1.6);if(pd<.04&&doorOpen>=.04)doorCreak();
  {const d=Math.hypot(P.x-lastPX,P.z-lastPZ);lastPX=P.x;lastPZ=P.z;if(!fly&&d<1){stepAcc+=d;if(stepAcc>.68){stepAcc=0;footstep(isInside()?'wood':(Math.abs(P.x)<1.9&&P.z>19&&P.z<48)||(Math.abs(P.x)<6&&P.z>19.8&&P.z<25.8)?'stone':'grass')}}}for(const d of doors)d.pv.rotation.y=-d.sd*doorOpen*1.75;
  // flames
  for(const o of flames)if(o.on){const k=1+Math.sin(time*13+o.ph)*.06+Math.sin(time*7.3+o.ph*2)*.08;o.f.scale.set(.05*o.s*(2-k),.1*o.s*k,1);o.g.material.opacity=.42+Math.sin(time*9+o.ph)*.06}
@@ -1383,10 +1509,10 @@ renderer.setAnimationLoop(step);
 renderer.shadowMap.needsUpdate=true;
 
 window.__church={P,goSpot,setTime,step,camera,renderer,bloom,scene,composer};
-loadEl.textContent='準備ができました';$('#go').disabled=false;
+classifyZones();loadEl.textContent='準備ができました';$('#go').disabled=false;
 {const s=lookAt(P.x,P.y,P.z,BOARD.x-2.4,2.4,BOARD.z-.8);P.yaw=s.yaw;P.pitch=s.pitch}
-$('#go').onclick=()=>{audioInit();$('#start').classList.add('hide');ringBells();
- setTimeout(()=>toast(season==='advent'?`待降節です。祭壇前のアドベントクランツに${adventLit}本のろうそくが灯っています`:season==='xmas'?'クリスマスおめでとうございます':'扉の前まで歩いてみましょう。扉は近づくと開きます',5000),1400)};
+$('#go').onclick=()=>{audioInit();$('#start').classList.add('hide');ringBells();PERF.on=true;boardIntro();if(MOB&&!localStorage.getItem('hikari-howto')){setTimeout(()=>{$('#howto').classList.add('show');try{localStorage.setItem('hikari-howto','1')}catch(e){}},5200);setTimeout(()=>$('#howto').classList.remove('show'),11500)}
+ setTimeout(()=>toast(season==='advent'?`待降節です。祭壇前のアドベントクランツに${adventLit}本のろうそくが灯っています`:season==='xmas'?'クリスマスおめでとうございます':'掲示板を見たら、扉の前まで歩いてみましょう。扉は近づくと開きます',5000),9000)};
 </script>
 </body>
 </html>
