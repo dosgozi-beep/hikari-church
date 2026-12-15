@@ -1358,8 +1358,8 @@ function riteCheck(){if(riteShown||fly)return;if(isInside()&&P.z<13.6&&Math.abs(
 
 
 /* ---------- 分身の動物になって歩く ---------- */
-const AV_FILES={wolf:'./av_wolf.js'};
-const AV={k:null,obj:null,mixer:null,act:null,third:false,head:0,w:0,lx:0,lz:0,spd:0,blob:null,loading:null};
+const AV_FILES={wolf:{f:'./av_wolf.js',h:.95},lion:{f:'./av_lion.js',h:1.7,human:1}};
+const AV={k:null,obj:null,mixer:null,act:null,idle:null,once:null,human:0,third:false,head:0,w:0,lx:0,lz:0,spd:0,blob:null,loading:null};
 {const c=cnv(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
  AV.blob=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));AV.blob.rotation.x=-Math.PI/2;AV.blob.renderOrder=3;AV.blob.visible=false;AV.blob.userData.zone=0;scene.add(AV.blob)}
 function avFacing(o){// 体の長い軸と頭の向きから、正面を+zにそろえる角度を求める
@@ -1367,14 +1367,21 @@ function avFacing(o){// 体の長い軸と頭の向きから、正面を+zにそ
  const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,mz=zs.reduce((a,b)=>a+b)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=xs[i]-mx,dz=zs[i]-mz;a+=dx*dx;b+=dz*dz;c+=dx*dz}
  const ang=.5*Math.atan2(2*c,a-b);let ax=Math.cos(ang),az=Math.sin(ang);const idx=[...ys.keys()].sort((p,q)=>ys[q]-ys[p]).slice(0,Math.max(1,n*.08|0));let hp=0;for(const i of idx)hp+=(xs[i]-mx)*ax+(zs[i]-mz)*az;if(hp<0){ax=-ax;az=-az}
  return Math.atan2(-ax,az)}
-function loadAvatar(k){const f=AV_FILES[k];if(AV.obj){scene.remove(AV.obj);AV.obj=null;AV.mixer=null}AV.k=k;setThird(false);if(!f){$('#viewBtn').style.display='none';if(ME&&ME.view!=='first')setTimeout(()=>toast(`${ANIMALS.find(a=>a.k===k)?.n||''}の姿はいま準備中です。それまでは本人視点で歩きます。`,4200),900);return}
+function loadAvatar(k){const F=AV_FILES[k],f=F&&F.f;if(AV.obj){scene.remove(AV.obj);AV.obj=null;AV.mixer=null}AV.k=k;setThird(false);if(!f){$('#viewBtn').style.display='none';if(ME&&ME.view!=='first')setTimeout(()=>toast(`${ANIMALS.find(a=>a.k===k)?.n||''}の姿はいま準備中です。それまでは本人視点で歩きます。`,4200),900);return}
  AV.loading=k;import(f).then(m=>new Promise((res,rej)=>{const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));gltfL.parse(bin.buffer,'',res,rej)})).then(g=>{if(AV.loading!==k)return;
-  const inner=g.scene,wrap=new THREE.Group(),b=new THREE.Box3().setFromObject(inner),sz=b.getSize(V3());inner.scale.setScalar(.95/(sz.y||1));const b2=new THREE.Box3().setFromObject(inner),cc=b2.getCenter(V3());inner.position.sub(V3(cc.x,b2.min.y,cc.z));
-  const yaw0=avFacing(inner);const turn=new THREE.Group();turn.rotation.y=yaw0;turn.add(inner);wrap.add(turn);
-  inner.traverse(n=>{n.userData.zone=0;if(n.isMesh){n.castShadow=false;n.receiveShadow=true;n.frustumCulled=false;if(n.material)n.material.envMapIntensity=.5}});
+  const inner=g.scene,wrap=new THREE.Group(),b=new THREE.Box3().setFromObject(inner),sz=b.getSize(V3());AV.human=F.human||0;
+  if(AV.human){// 骨組みの頭頂と足先から実際の身長を測る（メッシュの箱は骨の縮尺を含まないため）
+   inner.updateMatrixWorld(true);let top=null,lo=1e9,hx=0,hz=0;const w=V3();inner.traverse(n=>{if(!n.isBone)return;n.getWorldPosition(w);if(/HeadTop_End/.test(n.name))top=w.y;if(/Hips$/.test(n.name)){hx=w.x;hz=w.z}lo=Math.min(lo,w.y)});
+   const hh=(top!==null?top-lo:sz.y)*1.04||1;inner.scale.setScalar(F.h/hh);inner.updateMatrixWorld(true);let lo2=1e9;inner.traverse(n=>{if(n.isBone){n.getWorldPosition(w);lo2=Math.min(lo2,w.y)}});inner.traverse(n=>{if(n.isBone&&/Hips$/.test(n.name)){n.getWorldPosition(w);hx=w.x;hz=w.z}});inner.position.sub(V3(hx,lo2-.03*F.h/1.7,hz))}
+  else{inner.scale.setScalar(F.h/(sz.y||1));const b2=new THREE.Box3().setFromObject(inner),cc=b2.getCenter(V3());inner.position.sub(V3(cc.x,b2.min.y,cc.z))}
+  const yaw0=AV.human?0:avFacing(inner);const turn=new THREE.Group();turn.rotation.y=yaw0;turn.add(inner);wrap.add(turn);
+  inner.traverse(n=>{n.userData.zone=0;if(n.isMesh){n.castShadow=!!AV.human;n.receiveShadow=true;n.frustumCulled=false;if(n.material)n.material.envMapIntensity=.5}});
   scene.add(wrap);AV.obj=wrap;AV.head=P.yaw+Math.PI;
-  if(g.animations.length){AV.mixer=new THREE.AnimationMixer(inner);AV.act=AV.mixer.clipAction(g.animations[0]);AV.act.play();AV.act.setEffectiveWeight(0)}
-  $('#viewBtn').style.display='';setThird(ME?.view!=='first');toast(`${ANIMALS.find(a=>a.k===k)?.n||''}になりました。左上のボタンで客観視点と本人視点を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
+  if(g.animations.length){const A=g.animations,clip=n=>A.find(a=>a.name===n);AV.mixer=new THREE.AnimationMixer(inner);AV.act=AV.mixer.clipAction(clip('walk')||A[0]);AV.act.play();AV.act.setEffectiveWeight(0);
+   AV.idle=clip('standing_relax')?AV.mixer.clipAction(clip('standing_relax')):null;if(AV.idle){AV.idle.play();AV.idle.setEffectiveWeight(1)}
+   AV.clips={};for(const a of A)AV.clips[a.name]=a;AV.once=null}
+  $('#viewBtn').style.display='';setThird(ME?.view!=='first');toast(`${AV.human?'若獅子のAさんの姿':(ANIMALS.find(a=>a.k===k)?.n||'')}になりました。左上のボタンで客観視点と本人視点を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
+function avGesture(n,dur){if(!AV.mixer||!AV.clips||!AV.clips[n]||AV.w>.5)return;if(AV.once)AV.once.a.stop();const a=AV.mixer.clipAction(AV.clips[n]);a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();a.setEffectiveWeight(0);AV.once={a,t:0,dur:Math.min(dur||3.2,AV.clips[n].duration)}}
 function setThird(on){AV.third=!!on&&!!AV.obj;$('#viewBtn').textContent=AV.third?'👁 本人視点にする':'🐾 客観視点にする';if(AV.obj)AV.obj.visible=AV.third;AV.blob.visible=AV.third}
 const groundY=(x,z)=>(isInside()&&z<-11.75&&Math.abs(x)<6.6)?.5:0;
 function avatarStep(dt){if(!AV.obj){return false}
@@ -1382,12 +1389,13 @@ function avatarStep(dt){if(!AV.obj){return false}
  if(d>.002&&d<1)AV.head=Math.atan2(mx,mz);
  const o=AV.obj,gy=groundY(P.x,P.z);o.position.set(P.x,gy,P.z);let dh=AV.head-o.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.rotation.y+=dh*Math.min(1,dt*9);
  AV.blob.position.set(P.x,gy+.012,P.z);
- if(AV.mixer){const tw=Math.min(1,AV.spd/.6);AV.w+=(tw-AV.w)*Math.min(1,dt*6);AV.act.setEffectiveWeight(AV.w);AV.act.timeScale=Math.max(.4,Math.min(1.8,AV.spd/1.4));AV.mixer.update(dt)}
+ if(AV.mixer){const tw=Math.min(1,AV.spd/.6);AV.w+=(tw-AV.w)*Math.min(1,dt*6);let ow=0;if(AV.once){AV.once.t+=dt;const T=AV.once.dur,t=AV.once.t;ow=Math.min(1,t/.35,(T-t)/.45);if(t>=T||AV.w>.5){AV.once.a.stop();AV.once=null;ow=0}else AV.once.a.setEffectiveWeight(Math.max(0,ow))}
+  AV.act.setEffectiveWeight(AV.w*(1-ow));AV.act.timeScale=Math.max(.4,Math.min(1.8,AV.spd/(AV.human?1.25:1.4)));if(AV.idle)AV.idle.setEffectiveWeight((1-AV.w)*(1-ow));AV.mixer.update(dt)}
  if(!AV.third||awe)return false;
  // 動物を少し後ろの上から見るカメラ（壁を抜けないよう距離を縮める）
- const pit=Math.max(-.6,Math.min(.35,P.pitch)),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let dist=2.7;
+ const pit=Math.max(-.6,Math.min(.35,P.pitch)),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let dist=AV.human?3.1:2.7;
  for(let k=0;k<10;k++){const cx=P.x+sy*dist,cz=P.z+cy*dist;if(valid(cx,cz)||(!isInside()&&Math.abs(cx)>8.5))break;dist*=.8}
- const cyy=gy+1.25-pit*1.6;camera.position.set(P.x+sy*dist*Math.cos(pit),Math.max(gy+.45,cyy),P.z+cy*dist*Math.cos(pit));camera.rotation.set(pit-.22,P.yaw,0);return true}
+ const cyy=gy+(AV.human?1.85:1.25)-pit*1.6;camera.position.set(P.x+sy*dist*Math.cos(pit),Math.max(gy+.45,cyy),P.z+cy*dist*Math.cos(pit));camera.rotation.set(pit-.22,P.yaw,0);return true}
 $('#viewBtn').onclick=()=>{setThird(!AV.third);if(ME){ME.view=AV.third?'third':'first';try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}}};if(ME)loadAvatar(ME.k);
 /* ---------- コラボ掲示板：募集を読む・加わる・知らせる・書く ---------- */
 const BSTORE={get(){try{return JSON.parse(localStorage.getItem('hikari-board')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('hikari-board',JSON.stringify(v))}catch(e){}}};
@@ -1422,7 +1430,7 @@ function renderBoard(){const posts=allPosts(),rec=posts.filter(forMe);
 function openBoard(){walkTo=null;if(boardTab==='rec'&&!ME)boardTab='all';$('#boardCall').classList.remove('show');renderBoard();$('#mBoard').classList.add('open')}
 $('#bTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;boardTab=b.dataset.tab;renderBoard()});
 $('#boardList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.join){const id=b.dataset.join;if(BST.joined[id])delete BST.joined[id];else{BST.joined[id]=1;const p=allPosts().find(q=>q.id===id);const left=p?p.goal-p.have-1:1;toast(left>0?`参加の気持ちを貼りました。あと${left}人で始まります。知り合いにも知らせてみませんか？`:'仲間がそろいました！最初の一歩の日時を決めましょう。',4600)}BSTORE.set(BST);renderBoard();return}
+ if(b.dataset.join){const id=b.dataset.join;if(BST.joined[id])delete BST.joined[id];else{BST.joined[id]=1;setTimeout(()=>avGesture('clap',3.2),400);const p=allPosts().find(q=>q.id===id);const left=p?p.goal-p.have-1:1;toast(left>0?`参加の気持ちを貼りました。あと${left}人で始まります。知り合いにも知らせてみませんか？`:'仲間がそろいました！最初の一歩の日時を決めましょう。',4600)}BSTORE.set(BST);renderBoard();return}
  if(b.dataset.share){const p=allPosts().find(q=>q.id===b.dataset.share);if(!p)return;const url=location.href.split('#')[0],text=`「${p.t}」いっしょにやりませんか？ 最初の一歩は「${p.step}」。ひかりの丘教会のコラボ掲示板より`;
   try{if(navigator.share){await navigator.share({title:'コラボ掲示板',text,url});return}await navigator.clipboard.writeText(text+' '+url);toast('知らせる文をコピーしました。LINEなどに貼って送れます。',4200)}catch(err){}return}
  if(b.dataset.del!==undefined){BST.mine.splice(+b.dataset.del,1);BSTORE.set(BST);renderBoard();return}
@@ -1508,7 +1516,7 @@ function step(){const dt=window.__dt||Math.min(.05,clock.getDelta()),time=clock.
 renderer.setAnimationLoop(step);
 renderer.shadowMap.needsUpdate=true;
 
-window.__church={P,goSpot,setTime,step,camera,renderer,bloom,scene,composer};
+window.__church={P,goSpot,setTime,step,camera,renderer,bloom,scene,composer,AV,loadAvatar,avGesture,setThird};
 classifyZones();loadEl.textContent='準備ができました';$('#go').disabled=false;
 {const s=lookAt(P.x,P.y,P.z,BOARD.x-2.4,2.4,BOARD.z-.8);P.yaw=s.yaw;P.pitch=s.pitch}
 $('#go').onclick=()=>{audioInit();$('#start').classList.add('hide');ringBells();PERF.on=true;boardIntro();if(MOB&&!localStorage.getItem('hikari-howto')){setTimeout(()=>{$('#howto').classList.add('show');try{localStorage.setItem('hikari-howto','1')}catch(e){}},5200);setTimeout(()=>$('#howto').classList.remove('show'),11500)}
