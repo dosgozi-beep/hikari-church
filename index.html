@@ -130,6 +130,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #me.show{display:flex}
 #viewBtn{position:fixed;z-index:10;left:12px;top:calc(env(safe-area-inset-top) + 92px);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;min-height:36px}
 body.aweMode #viewBtn{opacity:0;pointer-events:none}
+#autoBtn{position:fixed;z-index:10;left:12px;top:calc(env(safe-area-inset-top) + 136px);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;min-height:36px}
+body.aweMode #autoBtn,body.autoMode #autoBtn,body.autoMode #joy,body.autoMode #spots,body.autoMode #viewBtn{display:none!important}
+#autoBar{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);width:min(92vw,460px);display:none;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:18px;background:rgba(22,15,26,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(226,189,114,.45);color:#fff3dc}
+body.autoMode #autoBar{display:flex}
+#autoBar .c{flex:1;font-size:14.5px;line-height:1.5;font-family:"Shippori Mincho",serif;transition:opacity .4s}
+#autoBar .c small{display:block;color:#e2bd72;font-size:11px;letter-spacing:.1em;font-family:inherit}
+#autoBar button{flex:none;border:1px solid rgba(226,189,114,.6);background:transparent;color:#fff3dc;border-radius:999px;padding:6px 12px;font-size:12.5px}
 #me .e{font-size:22px;line-height:1}
 #me small{color:#cbbfa9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #meet{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);display:none;gap:10px;align-items:center;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 14px;font-size:13.5px;max-width:min(92vw,520px)}
@@ -148,7 +155,7 @@ body.aweMode #viewBtn{opacity:0;pointer-events:none}
  <button class="go" id="riteGo" disabled>この動物で広間へ</button>
  <button class="skip" id="riteSkip">いまは選ばずに見てまわる</button>
 </div></div>
-<button id="viewBtn" style="display:none">🐾 動物の姿で歩く</button><button id="me" aria-label="今日の動物を選び直す"><span class="e" id="meE"></span><span><b id="meN"></b> <small id="meS"></small></span></button>
+<button id="autoBtn">🎬 オートで見る</button><div id="autoBar"><div class="c"><small id="autoN">オートモード</small><span id="autoCap"></span></div><button id="autoStop">■ 止める</button></div><button id="viewBtn" style="display:none">🐾 動物の姿で歩く</button><button id="me" aria-label="今日の動物を選び直す"><span class="e" id="meE"></span><span><b id="meN"></b> <small id="meS"></small></span></button>
 <div id="meet"><span id="meetT"></span><button id="meetGo">その場へ行く</button><button class="x" id="meetX" aria-label="閉じる">✕</button></div>
 
 <style>
@@ -321,6 +328,10 @@ scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 const rt=new THREE.WebGLRenderTarget(innerWidth*DPR,innerHeight*DPR,{type:THREE.HalfFloatType,samples:MOB?0:4});
 const composer=new EffectComposer(renderer,rt);
 composer.addPass(new RenderPass(scene,camera));
+// 計算エラーの点（NaN）がブルームで画面全体に広がって真っ黒になるのを防ぐ
+const nanFix=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(isnan(c.r)||isnan(c.g)||isnan(c.b)||isinf(c.r)||isinf(c.g)||isinf(c.b))c=vec4(0.,0.,0.,1.);gl_FragColor=vec4(min(c.rgb,vec3(64.)),c.a);}'});
+composer.addPass(nanFix);
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.6,.92);
 composer.addPass(bloom);composer.addPass(new OutputPass());
 const vig=new ShaderPass(VignetteShader);vig.uniforms.offset.value=.92;vig.uniforms.darkness.value=1.15;composer.addPass(vig);
@@ -1380,7 +1391,7 @@ function loadAvatar(k){const F=AV_FILES[k],f=F&&F.f;if(AV.obj){scene.remove(AV.o
   if(g.animations.length){const A=g.animations,clip=n=>A.find(a=>a.name===n);AV.mixer=new THREE.AnimationMixer(inner);AV.act=AV.mixer.clipAction(clip('walk')||A[0]);AV.act.play();AV.act.setEffectiveWeight(0);
    AV.idle=clip('standing_relax')?AV.mixer.clipAction(clip('standing_relax')):null;if(AV.idle){AV.idle.play();AV.idle.setEffectiveWeight(1)}
    AV.clips={};for(const a of A)AV.clips[a.name]=a;AV.once=null}
-  $('#viewBtn').style.display='';setThird(ME?.view!=='first');toast(`${AV.human?'若獅子のAさんの姿':(ANIMALS.find(a=>a.k===k)?.n||'')}になりました。左上のボタンで客観視点と本人視点を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
+  $('#viewBtn').style.display='';setThird(ME?.view!=='first');if(!AUTO)toast(`${AV.human?'若獅子のAさんの姿':(ANIMALS.find(a=>a.k===k)?.n||'')}になりました。左上のボタンで客観視点と本人視点を切り替えられます。`,4200)}).catch(e=>console.warn('avatar',e))}
 function avGesture(n,dur){if(!AV.mixer||!AV.clips||!AV.clips[n]||AV.w>.5)return;if(AV.once)AV.once.a.stop();const a=AV.mixer.clipAction(AV.clips[n]);a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();a.setEffectiveWeight(0);AV.once={a,t:0,dur:Math.min(dur||3.2,AV.clips[n].duration)}}
 function setThird(on){AV.third=!!on&&!!AV.obj;$('#viewBtn').textContent=AV.third?'👁 本人視点にする':'🐾 客観視点にする';if(AV.obj)AV.obj.visible=AV.third;AV.blob.visible=AV.third}
 const groundY=(x,z)=>(isInside()&&z<-11.75&&Math.abs(x)<6.6)?.5:0;
@@ -1397,6 +1408,48 @@ function avatarStep(dt){if(!AV.obj){return false}
  for(let k=0;k<10;k++){const cx=P.x+sy*dist,cz=P.z+cy*dist;if(valid(cx,cz)||(!isInside()&&Math.abs(cx)>8.5))break;dist*=.8}
  const cyy=gy+(AV.human?1.85:1.25)-pit*1.6;camera.position.set(P.x+sy*dist*Math.cos(pit),Math.max(gy+.45,cyy),P.z+cy*dist*Math.cos(pit));camera.rotation.set(pit-.22,P.yaw,0);return true}
 $('#viewBtn').onclick=()=>{setThird(!AV.third);if(ME){ME.view=AV.third?'third':'first';try{localStorage.setItem('hikari-me',JSON.stringify(ME))}catch(e){}}};if(ME)loadAvatar(ME.k);
+/* ---------- オートモード：主人公Aさん（若獅子）が教会をひと回り歩く ---------- */
+let AUTO=null;
+const boardF=(d,sd)=>{const ry=Math.atan2(.8-BOARD.x,30.2-BOARD.z);return[BOARD.x+Math.sin(ry)*d+Math.cos(ry)*sd,BOARD.z+Math.cos(ry)*d-Math.sin(ry)*sd]};
+function autoScript(){const F=boardF(1.7,-.35),toB=Math.atan2(BOARD.x-F[0],BOARD.z-F[1]);
+ return[
+ {tp:[0,33.6],head:Math.PI,wait:2.2,cam:'back',n:'1　前庭',cap:'夕方の前庭。主人公のAさん（若獅子）がやってきた'},
+ {to:[[.5,30.6],F],n:'1　前庭',cap:'門をくぐって、まずはコラボ掲示板へ'},
+ {head:toB,wait:3.6,cam:'back',n:'2　コラボ掲示板',cap:'募集の貼り紙を、ひとつずつ読んでいく'},
+ {head:toB+Math.PI,wait:3.8,cam:'front',gesture:'clap',n:'2　コラボ掲示板',cap:'「一緒にやりたい！」気になる募集に手を挙げる'},
+ {to:[[2.4,26.8],[.4,23.6],[0,20.6],[0,16.4],[0,12.4]],n:'3　聖堂へ',cap:'正面の扉から、聖堂の中へ'},
+ {head:Math.PI,wait:2.6,cam:'back',n:'3　聖堂',cap:'ステンドグラスの光が、床に落ちている'},
+ {to:[[0,8.8],[.45,6.3]],n:'4　平和の王国の広間',cap:'動物ごとの広場がある「平和の王国の広間」'},
+ {head:-.35,wait:4,cam:'front',n:'4　子牛と若獅子の広場',cap:'子牛と若獅子の広場で、一緒にやる仲間を待つ'},
+ {to:[[0,3.4],[-1.6,2.4],[-1.6,-1.6],[0,-3.2],[0,-6.8]],n:'5　祭壇',cap:'広間を抜けて、祭壇の前へ'},
+ {head:Math.PI,wait:3.4,cam:'back',n:'5　祭壇',cap:'パイプオルガンと祭壇の前で、ひと息つく'},
+ {to:[[0,-3.2],[1.6,-1.6],[2.2,1.5],[6.9,1.5],[9.3,1.5]],n:'6　回復の礼拝堂',cap:'脇の小さな「回復の礼拝堂」へ'},
+ {head:Math.PI/2,wait:2.4,cam:'back',n:'6　回復の礼拝堂',cap:'ろうそくの灯る、静かな部屋'},
+ {wait:3.8,cam:'back',n:'6　回復の礼拝堂',cap:'今日のことを、静かに思い返す'}]}
+function autoCap(n,t){$('#autoN').textContent='オートモード　'+(n||'');const c=$('#autoCap');c.textContent=t||''}
+function autoStart(){if(AUTO)return;audioInit();fly=null;walkTo=null;
+ AUTO={S:autoScript(),i:0,started:0,t:0,cam:'back',prev:{k:AV.k,third:AV.third,rite:riteShown}};riteShown=true;
+ for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');
+ document.body.classList.add('autoMode');autoCap('','主人公を呼んでいます…');
+ if(AV.k!=='lion'||!AV.obj)loadAvatar('lion')}
+function autoStop(fin){if(!AUTO)return;const pv=AUTO.prev;AUTO=null;document.body.classList.remove('autoMode');riteShown=pv.rite;
+ if(pv.k!=='lion'){loadAvatar(pv.k)}else setThird(pv.third);P.pitch=.05;
+ toast(fin?'オートモードが終わりました。ここからは自由に歩けます。':'オートモードを止めました。',3600)}
+function autoStep(dt){const A=AUTO;fly=null;walkTo=null;
+ if(J.id!==null||Object.values(keys).some(Boolean)){autoStop(false);return}
+ if(!AV.obj||AV.k!=='lion'||!AV.human)return;if(!AV.third)setThird(true);
+ const s=A.S[A.i];if(!s){autoStop(true);return}
+ if(!A.started){A.started=1;A.t=0;autoCap(s.n,s.cap);
+  if(s.tp){P.x=s.tp[0];P.z=s.tp[1];AV.lx=P.x;AV.lz=P.z;AV.obj.rotation.y=s.head??AV.head;P.yaw=(s.head??AV.head)+Math.PI}
+  if(s.head!=null)AV.head=s.head;if(s.cam)A.cam=s.cam;A.q=s.to?s.to.map(p=>p.slice()):null;if(s.gesture)setTimeout(()=>{if(AUTO===A)avGesture(s.gesture,s.wait)},350)}
+ A.t+=dt;let done=false;
+ if(A.q){A.cam='back';const tg=A.q[0],dx=tg[0]-P.x,dz=tg[1]-P.z,l=Math.hypot(dx,dz),v=(isInside()?1.3:1.5)*dt;
+  if(l<=v){P.x=tg[0];P.z=tg[1];A.q.shift();if(!A.q.length)done=true}else{P.x+=dx/l*v;P.z+=dz/l*v}}
+ else if(A.t>=(s.wait||0))done=true;
+ const ty=A.cam==='front'?AV.head:AV.head+Math.PI;let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*Math.min(1,dt*(A.cam==='front'?1.6:2.4));
+ P.pitch+=((A.cam==='front'?-.06:.02)-P.pitch)*Math.min(1,dt*2);
+ if(done){A.i++;A.started=0}}
+$('#autoBtn').onclick=autoStart;$('#autoStop').onclick=()=>autoStop(false);
 /* ---------- コラボ掲示板：募集を読む・加わる・知らせる・書く ---------- */
 const BSTORE={get(){try{return JSON.parse(localStorage.getItem('hikari-board')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('hikari-board',JSON.stringify(v))}catch(e){}}};
 let BST=Object.assign({joined:{},mine:[],bell:false},BSTORE.get());
@@ -1488,7 +1541,8 @@ $('#nightNext').onclick=()=>{if(ni<NIGHT.length-1){ni++;nightShow()}else $('#mNi
 $('#cSos').onclick=()=>openM('#mSos');
 function chapelStep(dt){const c=inChapel();if(c!==wasChapel){wasChapel=c;$('#cbar').classList.toggle('show',c);if(c){$('#meet').classList.remove('show');toast('回復の礼拝堂です。ここでは話さなくてかまいません。',4200)}else{stopAwe();toast('広間の今日の問い：「ひとりの夜、どう過ごしてる？」',5200)}}aweStep(dt)}
 function step(){const dt=window.__dt||Math.min(.05,clock.getDelta()),time=clock.elapsedTime;riteCheck();chapelStep(dt);updateZones();perfStep(dt);boardStep(time);
- if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(1,fly.t)),a=fly.from,b=fly.to;
+ if(AUTO){autoStep(dt)}
+ else if(fly){fly.t+=dt/fly.dur;const k=ease(Math.min(1,fly.t)),a=fly.from,b=fly.to;
   const nx=a.x+(b.x-a.x)*k,nz=a.z+(b.z-a.z)*k;
   // route through the door when crossing inside/outside
   P.x=nx;P.z=nz;P.y=a.y+(b.y-a.y)*k;P.yaw=a.yaw+(b.yaw-a.yaw)*k;P.pitch=a.pitch+(b.pitch-a.pitch)*k;if(fly.t>=1)fly=null}
@@ -1516,7 +1570,7 @@ function step(){const dt=window.__dt||Math.min(.05,clock.getDelta()),time=clock.
 renderer.setAnimationLoop(step);
 renderer.shadowMap.needsUpdate=true;
 
-window.__church={P,goSpot,setTime,step,camera,renderer,bloom,scene,composer,AV,loadAvatar,avGesture,setThird};
+window.__church={P,goSpot,setTime,step,camera,renderer,bloom,scene,composer,AV,loadAvatar,avGesture,setThird,autoStart,autoStop,get AUTO(){return AUTO},valid};
 classifyZones();loadEl.textContent='準備ができました';$('#go').disabled=false;
 {const s=lookAt(P.x,P.y,P.z,BOARD.x-2.4,2.4,BOARD.z-.8);P.yaw=s.yaw;P.pitch=s.pitch}
 $('#go').onclick=()=>{audioInit();$('#start').classList.add('hide');ringBells();PERF.on=true;boardIntro();if(MOB&&!localStorage.getItem('hikari-howto')){setTimeout(()=>{$('#howto').classList.add('show');try{localStorage.setItem('hikari-howto','1')}catch(e){}},5200);setTimeout(()=>$('#howto').classList.remove('show'),11500)}
